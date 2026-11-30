@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AI 熱量紀錄" />
+  <title>AI 食物熱量紀錄</title>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --subtext: #6b7280;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    .container { max-width: 500px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .icon-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; padding: 4px; }
+    
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    
+    /* API 設定區 */
+    #settingsPanel { display: none; border: 2px solid var(--primary); }
+    #settingsPanel.open { display: block; }
+    
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--subtext); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="date"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 1rem; margin-bottom: 12px; background: #fff;
+    }
+    
+    /* 拍照上傳區 */
+    .upload-box {
+      border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center;
+      cursor: pointer; background: #f8fafc; margin-bottom: 12px; position: relative;
+    }
+    .upload-box img { max-width: 100%; max-height: 220px; border-radius: 8px; display: none; margin: 0 auto; }
+    .upload-placeholder { color: var(--subtext); font-size: 0.95rem; }
+    #fileInput { display: none; }
+
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 1rem;
+      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+      transition: background 0.2s;
+    }
+    .btn:active { background: var(--primary-dark); }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); margin-top: 6px; }
+
+    /* 統計摘要 */
+    .summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .summary-header input[type="date"] { width: auto; margin: 0; padding: 6px 10px; font-size: 0.9rem; }
+    .total-cal { text-align: center; padding: 12px; background: #ecfdf5; border-radius: 12px; margin-bottom: 12px; }
+    .total-cal span { font-size: 2rem; font-weight: 800; color: var(--primary-dark); }
+    .macros { display: flex; justify-content: space-around; font-size: 0.85rem; color: var(--subtext); }
+
+    /* 紀錄清單 */
+    .meal-item {
+      border-bottom: 1px solid var(--border); padding: 12px 0;
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .meal-item:last-child { border-bottom: none; }
+    .meal-badge {
+      display: inline-block; font-size: 0.75rem; background: #e0f2fe; color: #0369a1;
+      padding: 2px 8px; border-radius: 99px; font-weight: 600; margin-right: 6px;
+    }
+    .meal-title { font-weight: 700; font-size: 1rem; margin: 4px 0; }
+    .meal-detail { font-size: 0.82rem; color: var(--subtext); line-height: 1.4; }
+    .meal-cal { font-weight: 700; color: var(--primary-dark); font-size: 1.05rem; white-space: nowrap; margin-left: 8px; }
+    .del-btn { color: var(--danger); background: none; border: none; font-size: 0.8rem; cursor: pointer; padding: 4px 0 0 8px; }
+    
+    .loading { text-align: center; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🍱 AI 食物熱量紀錄</h1>
+    <button class="icon-btn" onclick="toggleSettings()" title="設定 API Key">⚙️</button>
+  </header>
+
+  <!-- API Key 設定面板 -->
+  <div id="settingsPanel" class="card">
+    <label for="apiKeyInput">Gemini API Key（僅儲存在本機瀏覽器）</label>
+    <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy 開頭的金鑰..." />
+    <label for="modelSelect">選擇模型</label>
+    <select id="modelSelect">
+      <option value="gemini-2.5-flash">gemini-2.5-flash（推薦：速度快、額度高）</option>
+      <option value="gemini-2.5-pro">gemini-2.5-pro（精準度高）</option>
+    </select>
+    <button class="btn" onclick="saveSettings()">儲存設定</button>
+  </div>
+
+  <!-- 拍照與分析區塊 -->
+  <div class="card">
+    <div style="display: flex; gap: 8px;">
+      <div style="flex: 1;">
+        <label for="mealType">餐別</label>
+        <select id="mealType">
+          <option value="早餐">早餐</option>
+          <option value="午餐" selected>午餐</option>
+          <option value="晚餐">晚餐</option>
+          <option value="點心/飲料">點心/飲料</option>
+        </select>
+      </div>
+    </div>
+
+    <label>拍攝或選擇食物照片</label>
+    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+      <div id="uploadPlaceholder" class="upload-placeholder">📷 點擊開啟相機拍照 或 選擇相簿</div>
+      <img id="previewImg" alt="食物預覽" />
+    </div>
+    <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelect(event)" />
+
+    <label for="foodNote">補充說明（選填，可大幅提升準確度）</label>
+    <input type="text" id="foodNote" placeholder="例：飯吃一半、去皮、微糖去冰、醬汁沒沾完..." />
+
+    <button id="analyzeBtn" class="btn" onclick="analyzeFood()">✨ 開始 AI 計算熱量並記錄</button>
+    <div id="loadingText" class="loading">⏳ AI 正在辨識食物與估算熱量中...</div>
+  </div>
+
+  <!-- 每日紀錄區塊 -->
+  <div class="card">
+    <div class="summary-header">
+      <strong>📅 每日攝取統計</strong>
+      <input type="date" id="datePicker" onchange="renderRecords()" />
+    </div>
+
+    <div class="total-cal">
+      <div style="font-size: 0.85rem; color: var(--subtext);">當日總熱量</div>
+      <span id="totalCalories">0</span> kcal
+      <div class="macros">
+        <div>蛋白質: <strong id="totalProtein">0</strong>g</div>
+        <div>碳水: <strong id="totalCarbs">0</strong>g</div>
+        <div>脂肪: <strong id="totalFat">0</strong>g</div>
+      </div>
+    </div>
+
+    <div id="mealList"></div>
+  </div>
+</div>
+
+<script>
+  let compressedBase64 = "";
+
+  // 初始化
+  window.onload = () => {
+    const savedKey = localStorage.getItem("gemini_api_key");
+    const savedModel = localStorage.getItem("gemini_model") || "gemini-2.5-flash";
+    if (savedKey) {
+      document.getElementById("apiKeyInput").value = savedKey;
+    } else {
+      document.getElementById("settingsPanel").classList.add("open");
+    }
+    document.getElementById("modelSelect").value = savedModel;
+
+    // 設定今天日期（本地時區）
+    const today = new Date();
+    const offset = today.getTimezoneOffset() * 60000;
+    const localISOTime = new Date(today - offset).toISOString().split("T")[0];
+    document.getElementById("datePicker").value = localISOTime;
+
+    // 依時間自動預設餐別
+    const hour = today.getHours();
+    const mealSelect = document.getElementById("mealType");
+    if (hour >= 5 && hour < 10) mealSelect.value = "早餐";
+    else if (hour >= 10 && hour < 15) mealSelect.value = "午餐";
+    else if (hour >= 17 && hour < 21) mealSelect.value = "晚餐";
+    else mealSelect.value = "點心/飲料";
+
+    renderRecords();
+  };
+
+  function toggleSettings() {
+    document.getElementById("settingsPanel").classList.toggle("open");
+  }
+
+  function saveSettings() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    const model = document.getElementById("modelSelect").value;
+    if (!key) {
+      alert("請輸入 Gemini API Key！");
+      return;
+    }
+    localStorage.setItem("gemini_api_key", key);
+    localStorage.setItem("gemini_model", model);
+    document.getElementById("settingsPanel").classList.remove("open");
+    alert("設定已儲存！");
+  }
+
+  // 圖片選擇與前端 Canvas 壓縮（縮放至最大邊 800px，節省傳輸與 API 額度）
+  function handleImageSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_SIZE = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height && width > MAX_SIZE) {
+          height *= MAX_SIZE / width;
+          width = MAX_SIZE;
+        } else if (height > MAX_SIZE) {
+          width *= MAX_SIZE / height;
+          height = MAX_SIZE;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+        compressedBase64 = dataUrl.split(",")[1];
+
+        const preview = document.getElementById("previewImg");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+        document.getElementById("uploadPlaceholder").style.display = "none";
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 呼叫 Gemini API 分析食物
+  async function analyzeFood() {
+    const apiKey = localStorage.getItem("gemini_api_key");
+    const model = localStorage.getItem("gemini_model") || "gemini-2.5-flash";
+    if (!apiKey) {
+      alert("請先點擊右上角 ⚙️ 設定 Gemini API Key！");
+      document.getElementById("settingsPanel").classList.add("open");
+      return;
+    }
+    if (!compressedBase64) {
+      alert("請先拍攝或上傳一張食物照片！");
+      return;
+    }
+
+    const note = document.getElementById("foodNote").value.trim();
+    const mealType = document.getElementById("mealType").value;
+    const selectedDate = document.getElementById("datePicker").value;
+
+    const btn = document.getElementById("analyzeBtn");
+    const loading = document.getElementById("loadingText");
+    btn.disabled = true;
+    loading.style.display = "block";
+
+    const prompt = `你是一位專業的台灣營養師。請分析這張食物照片並估算熱量與三大營養素。
+使用者補充備註：「${note || "無"}」
+請綜合照片內容與使用者的補充備註（例如份量增減、甜度、去皮等）進行精準估算。
+請務必只回傳純 JSON 格式，不要包含任何 Markdown 標記（如 \`\`\`json），格式如下：
+{
+  "food_name": "食物簡短名稱（例如：排骨便當、拿鐵咖啡）",
+  "items_detail": "辨識出的細項與預估份量說明",
+  "calories": 總熱量數字(整數),
+  "protein": 蛋白質克數(整數),
+  "carbs": 碳水化合物克數(整數),
+  "fat": 脂肪克數(整數)
+}`;
+
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  {
+                    inline_data: {
+                      mime_type: "image/jpeg",
+                      data: compressedBase64
+                    }
+                  }
+                ]
+              }
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: "application/json"
+            }
+          })
+        }
+      );
+
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error.message);
+      }
+
+      const rawText = data.candidates[0].content.parts[0].text;
+      const result = JSON.parse(rawText);
+
+      // 儲存至 localStorage
+      const records = JSON.parse(localStorage.getItem("calorie_records") || "{}");
+      if (!records[selectedDate]) {
+        records[selectedDate] = [];
+      }
+
+      records[selectedDate].push({
+        id: Date.now(),
+        mealType,
+        foodName: result.food_name || "未命名食物",
+        detail: result.items_detail || "",
+        note: note,
+        calories: Number(result.calories) || 0,
+        protein: Number(result.protein) || 0,
+        carbs: Number(result.carbs) || 0,
+        fat: Number(result.fat) || 0
+      });
+
+      localStorage.setItem("calorie_records", JSON.stringify(records));
+
+      // 重置表單並更新畫面
+      compressedBase64 = "";
+      document.getElementById("fileInput").value = "";
+      document.getElementById("foodNote").value = "";
+      document.getElementById("previewImg").style.display = "none";
+      document.getElementById("uploadPlaceholder").style.display = "block";
+      renderRecords();
+
+    } catch (err) {
+      alert("分析失敗：" + err.message);
+    } finally {
+      btn.disabled = false;
+      loading.style.display = "none";
+    }
+  }
+
+  // 渲染指定日期的紀錄
+  function renderRecords() {
+    const selectedDate = document.getElementById("datePicker").value;
+    const records = JSON.parse(localStorage.getItem("calorie_records") || "{}");
+    const dayRecords = records[selectedDate] || [];
+
+    let totalCal = 0, totalP = 0, totalC = 0, totalF = 0;
+    const listEl = document.getElementById("mealList");
+    listEl.innerHTML = "";
+
+    if (dayRecords.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:#9ca3af; padding: 20px 0;">這天還沒有任何紀錄喔！</div>`;
+    } else {
+      dayRecords.forEach((item) => {
+        totalCal += item.calories;
+        totalP += item.protein;
+        totalC += item.carbs;
+        totalF += item.fat;
+
+        const div = document.createElement("div");
+        div.className = "meal-item";
+        div.innerHTML = `
+          <div>
+            <div>
+              <span class="meal-badge">${item.mealType}</span>
+              <span class="meal-title">${item.foodName}</span>
+            </div>
+            <div class="meal-detail">${item.detail}</div>
+            ${item.note ? `<div class="meal-detail" style="color:#059669;">備註：${item.note}</div>` : ""}
+            <div class="meal-detail">蛋白 ${item.protein}g · 碳水 ${item.carbs}g · 脂肪 ${item.fat}g</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="meal-cal">${item.calories} kcal</div>
+            <button class="del-btn" onclick="deleteRecord('${selectedDate}', ${item.id})">刪除</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    document.getElementById("totalCalories").innerText = totalCal;
+    document.getElementById("totalProtein").innerText = totalP;
+    document.getElementById("totalCarbs").innerText = totalC;
+    document.getElementById("totalFat").innerText = totalF;
+  }
+
+  function deleteRecord(date, id) {
+    if (!confirm("確定要刪除這筆紀錄嗎？")) return;
+    const records = JSON.parse(localStorage.getItem("calorie_records") || "{}");
+    if (records[date]) {
+      records[date] = records[date].filter((item) => item.id !== id);
+      localStorage.setItem("calorie_records", JSON.stringify(records));
+      renderRecords();
+    }
+  }
+</script>
+
+</body>
+</html>
