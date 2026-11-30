@@ -21,9 +21,11 @@
       --warn: #d97706;
       --warn-bg: #fffbeb;
       --ok-bg: #ecfdf5;
+      --blue: #0ea5e9;
+      --blue-bg: #f0f9ff;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 52px; }
     .container { max-width: 500px; margin: 0 auto; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     h1 { font-size: 1.35rem; margin: 0; }
@@ -31,28 +33,31 @@
     
     .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
     
-    /* API 與營養目標設定區 */
+    /* 設定面板 */
     #settingsPanel { display: none; border: 2px solid var(--primary); }
     #settingsPanel.open { display: block; }
-    .section-divider { font-size: 0.85rem; font-weight: 700; color: var(--text); margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .section-divider { font-size: 0.86rem; font-weight: 700; color: var(--text); margin: 12px 0 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     
-    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--subtext); margin-bottom: 6px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--subtext); margin-bottom: 5px; }
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 1rem; margin-bottom: 12px; background: #fff; color: var(--text);
+      font-size: 0.98rem; margin-bottom: 10px; background: #fff; color: var(--text);
     }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     
     /* 拍照上傳區 */
     .upload-box {
-      border: 2px dashed #cbd5e1; border-radius: 12px; padding: 16px; text-align: center;
+      border: 2px dashed #cbd5e1; border-radius: 12px; padding: 14px; text-align: center;
       cursor: pointer; background: #f8fafc; margin-bottom: 12px; position: relative;
     }
-    .upload-placeholder { color: var(--subtext); font-size: 0.95rem; line-height: 1.5; }
+    .upload-placeholder { color: var(--subtext); font-size: 0.9rem; line-height: 1.5; }
     .preview-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
     }
     .preview-grid img {
-      width: 100%; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);
+      width: 100%; height: 85px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);
     }
     #fileInput { display: none; }
 
@@ -63,38 +68,58 @@
     }
     .btn:active { background: var(--primary-dark); }
     .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-secondary {
+      background: #e5e7eb; color: var(--text); font-size: 0.9rem; padding: 10px; margin-bottom: 10px;
+    }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1px solid var(--border); font-size: 0.88rem; padding: 10px;
+    }
 
     /* 統計摘要與熱量盈虧 */
     .summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .summary-header input[type="date"] { width: auto; margin: 0; padding: 6px 10px; font-size: 0.9rem; }
     
-    .budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
     .budget-grid label { font-size: 0.78rem; margin-bottom: 4px; }
     .budget-grid input { margin-bottom: 8px; padding: 8px 10px; font-size: 0.95rem; font-weight: 600; }
 
     .balance-box {
       text-align: center; padding: 14px 12px; background: var(--ok-bg);
-      border-radius: 12px; margin-bottom: 14px; transition: background 0.2s;
+      border-radius: 12px; margin-bottom: 12px; transition: background 0.2s;
     }
     .balance-box.over { background: var(--danger-bg); }
     .balance-status { font-size: 0.85rem; font-weight: 600; color: var(--primary-dark); margin-bottom: 2px; }
     .balance-box.over .balance-status { color: var(--danger); }
     .balance-num { font-size: 2rem; font-weight: 800; color: var(--primary-dark); }
     .balance-box.over .balance-num { color: var(--danger); }
-    .balance-formula { font-size: 0.78rem; color: var(--subtext); margin-top: 4px; margin-bottom: 8px; }
+    .balance-formula { font-size: 0.76rem; color: var(--subtext); margin-top: 4px; margin-bottom: 8px; }
 
     .macros {
       display: flex; justify-content: space-around; font-size: 0.82rem; color: var(--subtext);
       padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);
     }
 
+    /* 飲水快速紀錄 */
+    .water-box {
+      background: var(--blue-bg); border-radius: 12px; padding: 12px; margin-bottom: 14px;
+      border: 1px solid #bae6fd;
+    }
+    .water-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.88rem; }
+    .water-bar-bg { height: 8px; background: #e0f2fe; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .water-bar-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.25s; }
+    .water-btns { display: flex; gap: 6px; }
+    .water-btn {
+      flex: 1; padding: 7px 4px; border: 1px solid #7dd3fc; background: #fff; color: #0369a1;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .water-btn:active { background: #e0f2fe; }
+
     /* 每日營養元素盤點 */
-    .nutrient-section-title {
-      font-size: 0.9rem; font-weight: 700; margin: 4px 0 10px; display: flex;
+    .sub-title {
+      font-size: 0.9rem; font-weight: 700; margin: 6px 0 10px; display: flex;
       justify-content: space-between; align-items: center;
     }
-    .nutrient-hint { font-size: 0.74rem; color: var(--subtext); font-weight: 400; }
-    .nutrient-list { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    .sub-hint { font-size: 0.74rem; color: var(--subtext); font-weight: 400; }
+    .nutrient-list { display: grid; grid-template-columns: 1fr; gap: 7px; margin-bottom: 16px; }
     .nutrient-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 10px; border-radius: 10px; background: #f9fafb; border: 1px solid var(--border);
@@ -108,6 +133,20 @@
     .tag-low { background: var(--warn-bg); color: var(--warn); }
     .tag-ok { background: var(--ok-bg); color: var(--primary-dark); }
     .tag-high { background: var(--danger-bg); color: var(--danger); }
+
+    /* 近 7 天走勢 */
+    .week-chart {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end;
+      height: 110px; padding: 10px 8px 6px; background: #f9fafb; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .week-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
+    .week-val { font-size: 0.65rem; color: var(--subtext); margin-bottom: 3px; }
+    .week-bar { width: 70%; border-radius: 5px 5px 0 0; background: var(--primary); min-height: 4px; transition: height 0.25s; }
+    .week-bar.over { background: var(--danger); }
+    .week-bar.empty { background: #e5e7eb; }
+    .week-day { font-size: 0.7rem; color: var(--subtext); margin-top: 4px; font-weight: 600; }
+    .week-col.active .week-day { color: var(--primary-dark); text-decoration: underline; }
 
     /* 紀錄清單 */
     .meal-item {
@@ -136,18 +175,52 @@
 <div class="container">
   <header>
     <h1>🍱 AI 食物熱量紀錄</h1>
-    <button class="icon-btn" onclick="toggleSettings()" title="設定 API Key 與營養目標">⚙️</button>
+    <button class="icon-btn" onclick="toggleSettings()" title="個人身體設定、API 與備份">⚙️</button>
   </header>
 
-  <!-- API 與營養目標設定面板 -->
+  <!-- 設定面板 -->
   <div id="settingsPanel" class="card">
     <label for="apiKeyInput">Gemini API Key（僅儲存在本機瀏覽器）</label>
     <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy 開頭的金鑰..." />
     <label for="modelInput">優先使用模型（塞車時會自動切換備援模型）</label>
-    <input type="text" id="modelInput" value="gemini-3.8-flash" placeholder="例如 gemini-3.8-flash" />
+    <input type="text" id="modelInput" value="gemini-4-hydrogen" placeholder="例如 gemini-4-hydrogen" />
 
-    <div class="section-divider">每日營養素參考目標（可依個人需求微調）</div>
-    <div class="budget-grid">
+    <div class="section-divider">🧬 個人身體資料（自動計算基礎目標與營養標準）</div>
+    <div class="grid-2">
+      <div>
+        <label for="profileGender">生理性別</label>
+        <select id="profileGender">
+          <option value="male">男性</option>
+          <option value="female">女性</option>
+        </select>
+      </div>
+      <div>
+        <label for="profileGoal">飲食目標</label>
+        <select id="profileGoal">
+          <option value="cut">減脂（熱量赤字）</option>
+          <option value="maintain">維持體態</option>
+          <option value="bulk">增肌（熱量盈餘）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div>
+        <label for="profileAge">年齡</label>
+        <input type="number" id="profileAge" placeholder="30" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="profileHeight">身高 (cm)</label>
+        <input type="number" id="profileHeight" placeholder="175" inputmode="decimal" />
+      </div>
+      <div>
+        <label for="profileWeight">體重 (kg)</label>
+        <input type="number" id="profileWeight" placeholder="70" inputmode="decimal" />
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="calculateBodyTargets()">⚡ 依身體資料自動換算目標與營養素</button>
+
+    <div class="section-divider">🎯 每日營養素參考目標（可手動微調）</div>
+    <div class="grid-2">
       <div>
         <label for="targetProtein">蛋白質目標 (g)</label>
         <input type="number" id="targetProtein" value="110" inputmode="numeric" />
@@ -180,665 +253,22 @@
         <label for="targetVitC">維生素C目標 (mg)</label>
         <input type="number" id="targetVitC" value="100" inputmode="numeric" />
       </div>
-    </div>
-
-    <button class="btn" onclick="saveSettings()">儲存設定</button>
-  </div>
-
-  <!-- 拍照與分析區塊 -->
-  <div class="card">
-    <div style="display: flex; gap: 8px;">
-      <div style="flex: 1;">
-        <label for="mealType">餐別</label>
-        <select id="mealType">
-          <option value="早餐">早餐</option>
-          <option value="午餐" selected>午餐</option>
-          <option value="晚餐">晚餐</option>
-          <option value="點心/飲料">點心/飲料</option>
-        </select>
-      </div>
-    </div>
-
-    <label>拍攝或選擇食物照片（可一次選多張）</label>
-    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-      <div id="uploadPlaceholder" class="upload-placeholder">
-        📷 點擊開啟相機拍照 或 從相簿一次選多張
-      </div>
-      <div id="previewGrid" class="preview-grid"></div>
-    </div>
-    <input type="file" id="fileInput" accept="image/*" multiple onchange="handleImageSelect(event)" />
-
-    <label for="foodNote">補充說明（選填，可大幅提升準確度）</label>
-    <input type="text" id="foodNote" placeholder="例：整罐喝完、半糖去冰、合菜吃了半碗飯與2塊肉..." />
-
-    <button id="analyzeBtn" class="btn" onclick="analyzeFood()">✨ 開始 AI 計算熱量並記錄</button>
-    <div id="loadingText" class="loading">⏳ AI 正在辨識食物與估算營養素中...</div>
-  </div>
-
-  <!-- 每日紀錄與熱量盈虧區塊 -->
-  <div class="card">
-    <div class="summary-header">
-      <strong>📅 每日熱量與盈虧</strong>
-      <input type="date" id="datePicker" onchange="onDateChange()" />
-    </div>
-
-    <div id="syncToast" class="sync-toast"></div>
-
-    <div class="budget-grid">
       <div>
-        <label for="baseTargetInput">每日基礎目標 (kcal)</label>
-        <input type="number" id="baseTargetInput" value="2000" inputmode="numeric" onchange="saveBaseTarget()" />
-      </div>
-      <div>
-        <label for="burnInput">今日運動消耗 (kcal)</label>
-        <input type="number" id="burnInput" value="0" inputmode="numeric" onchange="saveDayBurn()" />
+        <label for="targetWater">每日飲水目標 (ml)</label>
+        <input type="number" id="targetWater" value="2100" inputmode="numeric" />
       </div>
     </div>
 
-    <div id="balanceBox" class="balance-box">
-      <div id="balanceStatus" class="balance-status">今日還可攝取（熱量赤字）</div>
-      <div><span id="balanceNum" class="balance-num">2000</span> kcal</div>
-      <div id="balanceFormula" class="balance-formula">總額度 2000 (目標 2000 + 運動 0) − 已吃 0</div>
-      <div class="macros">
-        <div>已吃: <strong id="totalCalories">0</strong> kcal</div>
-        <div>蛋白: <strong id="totalProtein">0</strong>g</div>
-        <div>碳水: <strong id="totalCarbs">0</strong>g</div>
-        <div>脂肪: <strong id="totalFat">0</strong>g</div>
-      </div>
-    </div>
+    <button class="btn" onclick="saveSettings()">💾 儲存所有設定</button>
 
-    <!-- 每日攝取元素與高低盤點 -->
-    <div class="nutrient-section-title">
-      <span>🧪 每日攝取元素盤點</span>
-      <span class="nutrient-hint">依當日紀錄與參考目標估算</span>
+    <div class="section-divider">📦 資料備份與還原（換手機或清快取必備）</div>
+    <div class="grid-2">
+      <button type="button" class="btn btn-outline" onclick="exportBackup()">⬇️ 匯出備份檔</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('backupFileInput').click()">⬆️ 匯入還原</button>
     </div>
-    <div id="nutrientList" class="nutrient-list"></div>
-
-    <div id="mealList"></div>
+    <input type="file" id="backupFileInput" accept=".json" style="display:none;" onchange="importBackup(event)" />
   </div>
-</div>
 
-<script>
-  let compressedImages = [];
-
-  const DEFAULT_TARGETS = {
-    protein: 110,
-    carbs: 220,
-    fat: 60,
-    fiber: 25,
-    sodium: 2400,
-    calcium: 1000,
-    iron: 12,
-    vitC: 100
-  };
-
-  function getTodayISO() {
-    const today = new Date();
-    const offset = today.getTimezoneOffset() * 60000;
-    return new Date(today - offset).toISOString().split("T")[0];
-  }
-
-  function getNutrientTargets() {
-    const saved = JSON.parse(localStorage.getItem("calorie_nutrient_targets") || "{}");
-    return { ...DEFAULT_TARGETS, ...saved };
-  }
-
-  function fillTargetInputs() {
-    const t = getNutrientTargets();
-    document.getElementById("targetProtein").value = t.protein;
-    document.getElementById("targetCarbs").value = t.carbs;
-    document.getElementById("targetFat").value = t.fat;
-    document.getElementById("targetFiber").value = t.fiber;
-    document.getElementById("targetSodium").value = t.sodium;
-    document.getElementById("targetCalcium").value = t.calcium;
-    document.getElementById("targetIron").value = t.iron;
-    document.getElementById("targetVitC").value = t.vitC;
-  }
-
-  window.onload = () => {
-    const savedKey = localStorage.getItem("gemini_api_key");
-    let savedModel = localStorage.getItem("gemini_model");
-    if (!savedModel || savedModel.includes("2.5")) {
-      savedModel = "gemini-3.8-flash";
-      localStorage.setItem("gemini_model", savedModel);
-    }
-
-    if (savedKey) {
-      document.getElementById("apiKeyInput").value = savedKey;
-    } else {
-      document.getElementById("settingsPanel").classList.add("open");
-    }
-    document.getElementById("modelInput").value = savedModel;
-    fillTargetInputs();
-
-    const savedBase = localStorage.getItem("calorie_base_target");
-    if (savedBase !== null) {
-      document.getElementById("baseTargetInput").value = savedBase;
-    }
-
-    const todayStr = getTodayISO();
-    document.getElementById("datePicker").value = todayStr;
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const burnParam = urlParams.get("burn");
-    if (burnParam !== null && !isNaN(Number(burnParam))) {
-      const burnVal = Math.max(0, Math.round(Number(burnParam)));
-      const burns = JSON.parse(localStorage.getItem("calorie_burns") || "{}");
-      burns[todayStr] = burnVal;
-      localStorage.setItem("calorie_burns", JSON.stringify(burns));
-
-      const toast = document.getElementById("syncToast");
-      toast.innerText = `⚡ 已自動帶入今日運動消耗：${burnVal} kcal`;
-      toast.style.display = "block";
-
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
-    loadDayBurn(todayStr);
-
-    const hour = new Date().getHours();
-    const mealSelect = document.getElementById("mealType");
-    if (hour >= 5 && hour < 10) mealSelect.value = "早餐";
-    else if (hour >= 10 && hour < 15) mealSelect.value = "午餐";
-    else if (hour >= 17 && hour < 21) mealSelect.value = "晚餐";
-    else mealSelect.value = "點心/飲料";
-
-    renderRecords();
-  };
-
-  function toggleSettings() {
-    fillTargetInputs();
-    document.getElementById("settingsPanel").classList.toggle("open");
-  }
-
-  function saveSettings() {
-    const key = document.getElementById("apiKeyInput").value.trim();
-    const model = document.getElementById("modelInput").value.trim() || "gemini-3.8-flash";
-    if (!key) {
-      alert("請輸入 Gemini API Key！");
-      return;
-    }
-    localStorage.setItem("gemini_api_key", key);
-    localStorage.setItem("gemini_model", model);
-
-    const targets = {
-      protein: Math.max(1, Number(document.getElementById("targetProtein").value) || DEFAULT_TARGETS.protein),
-      carbs: Math.max(1, Number(document.getElementById("targetCarbs").value) || DEFAULT_TARGETS.carbs),
-      fat: Math.max(1, Number(document.getElementById("targetFat").value) || DEFAULT_TARGETS.fat),
-      fiber: Math.max(1, Number(document.getElementById("targetFiber").value) || DEFAULT_TARGETS.fiber),
-      sodium: Math.max(1, Number(document.getElementById("targetSodium").value) || DEFAULT_TARGETS.sodium),
-      calcium: Math.max(1, Number(document.getElementById("targetCalcium").value) || DEFAULT_TARGETS.calcium),
-      iron: Math.max(1, Number(document.getElementById("targetIron").value) || DEFAULT_TARGETS.iron),
-      vitC: Math.max(1, Number(document.getElementById("targetVitC").value) || DEFAULT_TARGETS.vitC)
-    };
-    localStorage.setItem("calorie_nutrient_targets", JSON.stringify(targets));
-
-    document.getElementById("settingsPanel").classList.remove("open");
-    renderRecords();
-    alert("設定已儲存！");
-  }
-
-  function saveBaseTarget() {
-    const val = Math.max(0, Number(document.getElementById("baseTargetInput").value) || 0);
-    document.getElementById("baseTargetInput").value = val;
-    localStorage.setItem("calorie_base_target", val);
-    renderRecords();
-  }
-
-  function loadDayBurn(dateStr) {
-    const burns = JSON.parse(localStorage.getItem("calorie_burns") || "{}");
-    document.getElementById("burnInput").value = burns[dateStr] !== undefined ? burns[dateStr] : 0;
-  }
-
-  function saveDayBurn() {
-    const dateStr = document.getElementById("datePicker").value;
-    const val = Math.max(0, Number(document.getElementById("burnInput").value) || 0);
-    document.getElementById("burnInput").value = val;
-    const burns = JSON.parse(localStorage.getItem("calorie_burns") || "{}");
-    burns[dateStr] = val;
-    localStorage.setItem("calorie_burns", JSON.stringify(burns));
-    renderRecords();
-  }
-
-  function onDateChange() {
-    const dateStr = document.getElementById("datePicker").value;
-    document.getElementById("syncToast").style.display = "none";
-    loadDayBurn(dateStr);
-    renderRecords();
-  }
-
-  function compressSingleFile(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const MAX_SIZE = 800;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > height && width > MAX_SIZE) {
-            height *= MAX_SIZE / width;
-            width = MAX_SIZE;
-          } else if (height > MAX_SIZE) {
-            width *= MAX_SIZE / height;
-            height = MAX_SIZE;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-          resolve({
-            base64: dataUrl.split(",")[1],
-            dataUrl
-          });
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleImageSelect(event) {
-    const files = Array.from(event.target.files || []);
-    if (files.length === 0) return;
-
-    const selectedFiles = files.slice(0, 6);
-    if (files.length > 6) {
-      alert("一次最多支援 6 張照片，已自動選取前 6 張。");
-    }
-
-    compressedImages = [];
-    const grid = document.getElementById("previewGrid");
-    grid.innerHTML = "";
-
-    for (const file of selectedFiles) {
-      const item = await compressSingleFile(file);
-      compressedImages.push(item.base64);
-
-      const imgEl = document.createElement("img");
-      imgEl.src = item.dataUrl;
-      imgEl.alt = "食物預覽";
-      grid.appendChild(imgEl);
-    }
-
-    document.getElementById("uploadPlaceholder").innerHTML =
-      `📷 已選擇 <strong>${compressedImages.length}</strong> 張照片（點擊可重新選取）`;
-  }
-
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  async function callGeminiWithFallback(apiKey, primaryModel, parts, loadingEl) {
-    const candidates = Array.from(new Set([
-      primaryModel,
-      "gemini-3.8-flash-lite",
-      "gemini-3.8-pro",
-      "gemini-3-flash-preview"
-    ]));
-
-    let lastError = "無法連線至模型";
-
-    for (let i = 0; i < candidates.length; i++) {
-      const model = candidates[i];
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        loadingEl.innerText = attempt === 1
-          ? `⏳ 正在使用 ${model} 分析中...`
-          : `⏳ 伺服器忙碌，自動重試 ${model}（第 ${attempt} 次）...`;
-
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: {
-                temperature: 0.2,
-                responseMimeType: "application/json"
-              }
-            })
-          }
-        );
-
-        const data = await response.json();
-        if (!data.error) {
-          return data.candidates[0].content.parts[0].text;
-        }
-
-        lastError = data.error.message || "未知錯誤";
-        const isHighDemand =
-          response.status === 503 ||
-          response.status === 429 ||
-          /high demand|overloaded|quota|unavailable/i.test(lastError);
-
-        if (!isHighDemand) {
-          break;
-        }
-        await sleep(1800);
-      }
-    }
-
-    throw new Error(`所有備援模型目前皆高負載，請稍後 1 分鐘再試。（${lastError}）`);
-  }
-
-  async function analyzeFood() {
-    const apiKey = localStorage.getItem("gemini_api_key");
-    const primaryModel = localStorage.getItem("gemini_model") || "gemini-3.8-flash";
-    if (!apiKey) {
-      alert("請先點擊右上角 ⚙️ 設定 Gemini API Key！");
-      document.getElementById("settingsPanel").classList.add("open");
-      return;
-    }
-    if (compressedImages.length === 0) {
-      alert("請先拍攝或上傳至少一張食物照片！");
-      return;
-    }
-
-    const note = document.getElementById("foodNote").value.trim();
-    const mealType = document.getElementById("mealType").value;
-    const selectedDate = document.getElementById("datePicker").value;
-
-    const btn = document.getElementById("analyzeBtn");
-    const loading = document.getElementById("loadingText");
-    btn.disabled = true;
-    loading.style.display = "block";
-
-    const prompt = `你是一位專業的台灣營養師。請分析這 ${compressedImages.length} 張食物照片（可能是食物外觀、營養標示／配料表，或同一餐的整桌菜色）並估算使用者「實際攝取」的熱量、三大營養素與常見微量元素。
-使用者補充備註：「${note || "無"}」
-請綜合所有照片內容（若有營養標示請直接依標示與食用比例計算）與使用者的補充備註進行合理估算。
-請務必只回傳純 JSON 格式，不要包含任何 Markdown 標記（如 \`\`\`json），格式如下：
-{
-  "food_name": "這餐簡短名稱（例如：古早味紅茶、排骨便當）",
-  "items_detail": "辨識出的菜色或營養標示與預估攝取份量說明",
-  "calories": 總熱量數字(整數),
-  "protein": 蛋白質克數(整數),
-  "carbs": 碳水化合物克數(整數),
-  "fat": 脂肪克數(整數),
-  "fiber": 膳食纖維克數(整數),
-  "sodium": 鈉毫克數(整數),
-  "calcium": 鈣毫克數(整數),
-  "iron": 鐵毫克數(整數),
-  "vitC": 維生素C毫克數(整數)
-}`;
-
-    const parts = [{ text: prompt }];
-    for (const b64 of compressedImages) {
-      parts.push({
-        inline_data: {
-          mime_type: "image/jpeg",
-          data: b64
-        }
-      });
-    }
-
-    try {
-      const rawText = await callGeminiWithFallback(apiKey, primaryModel, parts, loading);
-      const result = JSON.parse(rawText);
-
-      const records = JSON.parse(localStorage.getItem("calorie_records") || "{}");
-      if (!records[selectedDate]) {
-        records[selectedDate] = [];
-      }
-
-      records[selectedDate].push({
-        id: Date.now(),
-        mealType,
-        foodName: result.food_name || "未命名食物",
-        detail: result.items_detail || "",
-        note: note,
-        photoCount: compressedImages.length,
-        calories: Number(result.calories) || 0,
-        protein: Number(result.protein) || 0,
-        carbs: Number(result.carbs) || 0,
-        fat: Number(result.fat) || 0,
-        fiber: Number(result.fiber) || 0,
-        sodium: Number(result.sodium) || 0,
-        calcium: Number(result.calcium) || 0,
-        iron: Number(result.iron) || 0,
-        vitC: Number(result.vitC) || 0
-      });
-
-      localStorage.setItem("calorie_records", JSON.stringify(records));
-
-      compressedImages = [];
-      document.getElementById("fileInput").value = "";
-      document.getElementById("foodNote").value = "";
-      document.getElementById("previewGrid").innerHTML = "";
-      document.getElementById("uploadPlaceholder").innerHTML =
-        "📷 點擊開啟相機拍照 或 從相簿一次選多張";
-      renderRecords();
-
-    } catch (err) {
-      alert("分析失敗：" + err.message);
-    } finally {
-      btn.disabled = false;
-      loading.style.display = "none";
-    }
-  }
-
-  function renderNutrientAssessment(totals, targets) {
-    const items = [
-      {
-        label: "蛋白質",
-        val: totals.protein,
-        unit: "g",
-        target: targets.protein,
-        mode: "min_and_cap" // 建議達標，超過 130% 提示偏高
-      },
-      {
-        label: "碳水化合物",
-        val: totals.carbs,
-        unit: "g",
-        target: targets.carbs,
-        mode: "limit" // 以參考上限為主
-      },
-      {
-        label: "脂肪",
-        val: totals.fat,
-        unit: "g",
-        target: targets.fat,
-        mode: "limit"
-      },
-      {
-        label: "膳食纖維",
-        val: totals.fiber,
-        unit: "g",
-        target: targets.fiber,
-        mode: "min" // 建議達標
-      },
-      {
-        label: "鈉",
-        val: totals.sodium,
-        unit: "mg",
-        target: targets.sodium,
-        mode: "limit" // 超過上限警示過高
-      },
-      {
-        label: "鈣",
-        val: totals.calcium,
-        unit: "mg",
-        target: targets.calcium,
-        mode: "min"
-      },
-      {
-        label: "鐵",
-        val: totals.iron,
-        unit: "mg",
-        target: targets.iron,
-        mode: "min"
-      },
-      {
-        label: "維生素 C",
-        val: totals.vitC,
-        unit: "mg",
-        target: targets.vitC,
-        mode: "min"
-      }
-    ];
-
-    const listEl = document.getElementById("nutrientList");
-    listEl.innerHTML = "";
-
-    items.forEach((n) => {
-      let badgeClass = "tag-ok";
-      let badgeText = "適中";
-
-      if (n.mode === "limit") {
-        if (n.val > n.target) {
-          badgeClass = "tag-high";
-          badgeText = `過高 (+${n.val - n.target}${n.unit})`;
-        } else if (n.val >= n.target * 0.85) {
-          badgeClass = "tag-ok";
-          badgeText = "接近上限";
-        } else {
-          badgeClass = "tag-ok";
-          badgeText = "未超標";
-        }
-      } else if (n.mode === "min") {
-        if (n.val < n.target * 0.7) {
-          badgeClass = "tag-low";
-          badgeText = `不夠 (差${Math.max(0, n.target - n.val)}${n.unit})`;
-        } else if (n.val > n.target * 1.6) {
-          badgeClass = "tag-high";
-          badgeText = "偏高";
-        } else {
-          badgeClass = "tag-ok";
-          badgeText = "達標";
-        }
-      } else {
-        // min_and_cap（蛋白質）
-        if (n.val < n.target * 0.75) {
-          badgeClass = "tag-low";
-          badgeText = `不夠 (差${Math.max(0, n.target - n.val)}${n.unit})`;
-        } else if (n.val > n.target * 1.35) {
-          badgeClass = "tag-high";
-          badgeText = `偏高 (+${n.val - n.target}${n.unit})`;
-        } else {
-          badgeClass = "tag-ok";
-          badgeText = "適中";
-        }
-      }
-
-      const row = document.createElement("div");
-      row.className = "nutrient-row";
-      row.innerHTML = `
-        <div>
-          <span class="nutrient-name">${n.label}</span>
-          <span class="nutrient-val"> · ${n.val} / ${n.target} ${n.unit}</span>
-        </div>
-        <span class="tag ${badgeClass}">${badgeText}</span>
-      `;
-      listEl.appendChild(row);
-    });
-  }
-
-  function renderRecords() {
-    const selectedDate = document.getElementById("datePicker").value;
-    const records = JSON.parse(localStorage.getItem("calorie_records") || "{}");
-    const dayRecords = records[selectedDate] || [];
-
-    const totals = {
-      calories: 0,
-      protein: 0,
-      carbs: 0,
-      fat: 0,
-      fiber: 0,
-      sodium: 0,
-      calcium: 0,
-      iron: 0,
-      vitC: 0
-    };
-
-    const listEl = document.getElementById("mealList");
-    listEl.innerHTML = "";
-
-    if (dayRecords.length === 0) {
-      listEl.innerHTML = `<div style="text-align:center; color:#9ca3af; padding: 20px 0;">這天還沒有任何紀錄喔！</div>`;
-    } else {
-      dayRecords.forEach((item) => {
-        totals.calories += Number(item.calories) || 0;
-        totals.protein += Number(item.protein) || 0;
-        totals.carbs += Number(item.carbs) || 0;
-        totals.fat += Number(item.fat) || 0;
-        totals.fiber += Number(item.fiber) || 0;
-        totals.sodium += Number(item.sodium) || 0;
-        totals.calcium += Number(item.calcium) || 0;
-        totals.iron += Number(item.iron) || 0;
-        totals.vitC += Number(item.vitC) || 0;
-
-        const photoTag = item.photoCount && item.photoCount > 1 ? ` · ${item.photoCount}張照` : "";
-        const microInfo = (item.sodium || item.fiber || item.calcium || item.iron || item.vitC)
-          ? `<div class="meal-detail">纖維 ${item.fiber || 0}g · 鈉 ${item.sodium || 0}mg · 鈣 ${item.calcium || 0}mg · 鐵 ${item.iron || 0}mg · 維C ${item.vitC || 0}mg</div>`
-          : "";
-
-        const div = document.createElement("div");
-        div.className = "meal-item";
-        div.innerHTML = `
-          <div>
-            <div>
-              <span class="meal-badge">${item.mealType}${photoTag}</span>
-              <span class="meal-title">${item.foodName}</span>
-            </div>
-            <div class="meal-detail">${item.detail}</div>
-            ${item.note ? `<div class="meal-detail" style="color:#059669;">備註：${item.note}</div>` : ""}
-            <div class="meal-detail">蛋白 ${item.protein}g · 碳水 ${item.carbs}g · 脂肪 ${item.fat}g</div>
-            ${microInfo}
-          </div>
-          <div style="text-align: right;">
-            <div class="meal-cal">${item.calories} kcal</div>
-            <button class="del-btn" onclick="deleteRecord('${selectedDate}', ${item.id})">刪除</button>
-          </div>
-        `;
-        listEl.appendChild(div);
-      });
-    }
-
-    const baseTarget = Number(document.getElementById("baseTargetInput").value) || 0;
-    const burnCal = Number(document.getElementById("burnInput").value) || 0;
-    const totalBudget = baseTarget + burnCal;
-    const balance = totalBudget - totals.calories;
-
-    const boxEl = document.getElementById("balanceBox");
-    const statusEl = document.getElementById("balanceStatus");
-    const numEl = document.getElementById("balanceNum");
-    const formulaEl = document.getElementById("balanceFormula");
-
-    if (balance >= 0) {
-      boxEl.classList.remove("over");
-      statusEl.innerText = "今日還可攝取（熱量赤字）";
-      numEl.innerText = balance;
-    } else {
-      boxEl.classList.add("over");
-      statusEl.innerText = "今日已超標（熱量過多）";
-      numEl.innerText = Math.abs(balance);
-    }
-
-    formulaEl.innerText = `總額度 ${totalBudget} (目標 ${baseTarget} + 運動 ${burnCal}) − 已吃 ${totals.calories}`;
-
-    document.getElementById("totalCalories").innerText = totals.calories;
-    document.getElementById("totalProtein").innerText = totals.protein;
-    document.getElementById("totalCarbs").innerText = totals.carbs;
-    document.getElementById("totalFat").innerText = totals.fat;
-
-    renderNutrientAssessment(totals, getNutrientTargets());
-  }
-
-  function deleteRecord(date, id) {
-    if (!confirm("確定要刪除這筆紀錄嗎？")) return;
-    const records = JSON.parse(localStorage.getItem("calorie_records") || "{}");
-    if (records[date]) {
-      records[date] = records[date].filter((item) => item.id !== id);
-      localStorage.setItem("calorie_records", JSON.stringify(records));
-      renderRecords();
-    }
-  }
-</script>
-
-</body>
-</html>
+  <!-- 拍照與文字輸入區塊 -->
+  <div class="card">
+    <div style="display: flex;
