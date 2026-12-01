@@ -89,7 +89,7 @@
     .badge-over { background: var(--danger-bg); color: var(--danger); }
     .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 
-    /* 餐點卡片樣式（含毒舌吐槽橫幅 + 左圖右文拼貼） */
+    /* 餐點卡片樣式（含毒舌吐槽橫幅 + 左圖右文拼貼 + 完整保留原始輸入） */
     .meal-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
     .meal-card:last-child { margin-bottom: 0; }
     .roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
@@ -107,8 +107,9 @@
     .meal-kcal-big { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin: 2px 0 4px; display: flex; align-items: center; gap: 4px; }
     .meal-kcal-big.high { color: var(--danger); }
     .meal-macros-line { font-size: 0.8rem; font-weight: 700; color: var(--text); opacity: 0.9; display: flex; flex-wrap: wrap; gap: 8px; }
-    .meal-desc { font-size: 0.78rem; color: var(--subtext); margin-top: 4px; }
-    .meal-micros { font-size: 0.74rem; color: var(--subtext); margin-top: 3px; }
+    .meal-usernote { font-size: 0.8rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; margin-top: 6px; word-break: break-word; }
+    .meal-desc { font-size: 0.78rem; color: var(--subtext); margin-top: 4px; word-break: break-word; }
+    .meal-micros { font-size: 0.74rem; color: var(--subtext); margin-top: 4px; }
     .meal-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
 
     .hidden { display: none !important; }
@@ -223,8 +224,8 @@
       </div>
       <input type="file" id="photoInput" accept="image/*" multiple class="hidden" />
 
-      <label>食物描述 / 補充說明（沒拍照時必填，有拍照時選填）</label>
-      <input type="text" id="foodDescInput" placeholder="例：水煮蛋2顆+無糖豆漿、或合菜只吃半碗飯與2塊肉" />
+      <label>店家 / 食物描述 / 補充說明（會完整保留顯示在明細）</label>
+      <input type="text" id="foodDescInput" placeholder="例：7-11 番茄肉醬麵、水煮蛋2顆+無糖豆漿、只吃一半" />
 
       <button class="btn" id="analyzeBtn">✨ 開始 AI 計算熱量並記錄</button>
       <div class="status-msg hidden" id="statusMsg"></div>
@@ -334,10 +335,13 @@
       <label>餐點名稱</label>
       <input type="text" id="editName" />
 
+      <label>你的原始輸入（店家 / 食物敘述）</label>
+      <input type="text" id="editUserNote" />
+
       <label>毒舌吐槽評語（選填）</label>
       <input type="text" id="editRoast" />
 
-      <label>份量 / 估算說明</label>
+      <label>AI 份量 / 估算說明</label>
       <input type="text" id="editDescription" />
 
       <div class="grid-3">
@@ -476,6 +480,7 @@
             timeStr: m.timeStr || '',
             mealType: m.mealType || m.type || '餐點',
             name: m.name || m.title || '未命名餐點',
+            userNote: m.userNote || '',
             roast: m.roast || '',
             description: m.description || m.desc || '',
             images: Array.isArray(m.images) ? m.images : [],
@@ -498,7 +503,6 @@
       try {
         localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
       } catch (e) {
-        // 若儲存空間滿了，自動移除最舊紀錄裡的圖片再重試，確保文字與熱量紀錄不遺失
         const keys = Object.keys(logs).sort();
         for (const k of keys) {
           if (logs[k]?.meals) {
@@ -613,6 +617,7 @@
       document.getElementById('editMealId').value = String(meal.id);
       document.getElementById('editMealType').value = meal.mealType || '早餐';
       document.getElementById('editName').value = meal.name || '';
+      document.getElementById('editUserNote').value = meal.userNote || '';
       document.getElementById('editRoast').value = meal.roast || '';
       document.getElementById('editDescription').value = meal.description || '';
       document.getElementById('editCalories').value = meal.calories ?? 0;
@@ -643,6 +648,7 @@
         ...cLog.meals[idx],
         mealType: document.getElementById('editMealType').value,
         name: nameVal || '未命名餐點',
+        userNote: document.getElementById('editUserNote').value.trim(),
         roast: document.getElementById('editRoast').value.trim(),
         description: document.getElementById('editDescription').value.trim(),
         calories: Math.max(0, Math.round(Number(document.getElementById('editCalories').value) || 0)),
@@ -745,7 +751,6 @@
       window.addWater(val);
     };
 
-    // 同時產生「送 AI 用的 800px 圖」與「明細卡片儲存用的 280px 輕量縮圖」
     async function compressImageDual(file) {
       const resizeFromSource = (source, sw, sh, maxDim, quality) => {
         let w = sw;
@@ -943,6 +948,7 @@
         timeStr: formatNowTime(),
         mealType: document.getElementById('mealTypeInput').value,
         name: parsedResult.name || desc || '未命名餐點',
+        userNote: desc,
         roast: parsedResult.roast || '',
         description: parsedResult.description || '',
         images: [...selectedThumbnailsBase64],
@@ -1021,207 +1027,4 @@
           renderAll();
           showAlert('備份檔匯入還原成功！');
         } catch (err) {
-          showAlert('匯入失敗：JSON 檔案格式不正確');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    function getCycleKeyForDate(ymd) {
-      return Number(settings.resetHour) === 19 ? `${ymd}_19` : ymd;
-    }
-
-    function sumMealsCalories(entry) {
-      if (!entry || !Array.isArray(entry.meals)) return 0;
-      return entry.meals.reduce((acc, cur) => acc + (cur.calories || 0), 0);
-    }
-
-    function renderAll() {
-      const realTodayStr = getRealTodayStr();
-      const currentCycleKey = getCurrentCycleKey();
-      if (!selectedCycleKey) selectedCycleKey = currentCycleKey;
-
-      const cLog = getCycleLog(selectedCycleKey);
-      const baseTarget = calculateBaseTarget();
-      const burn = Number(cLog.burn) || 0;
-      const totalQuota = baseTarget + burn;
-
-      const shiftBadge = document.getElementById('shiftBadge');
-      if (Number(settings.resetHour) === 19) {
-        shiftBadge.classList.remove('hidden');
-      } else {
-        shiftBadge.classList.add('hidden');
-      }
-
-      document.getElementById('currentDateLabel').textContent = formatDateDisplay(selectedCalendarDateStr);
-      document.getElementById('backTodayBtn').style.display =
-        (selectedCalendarDateStr !== realTodayStr || selectedCycleKey !== currentCycleKey) ? 'inline-block' : 'none';
-      document.getElementById('baseTargetDisplay').value = baseTarget;
-      document.getElementById('burnInput').value = burn;
-
-      let eaten = 0, protein = 0, carbs = 0, fat = 0, fiber = 0, sodium = 0, calcium = 0, iron = 0, vitC = 0;
-      for (const m of cLog.meals) {
-        eaten += m.calories || 0;
-        protein += m.protein || 0;
-        carbs += m.carbs || 0;
-        fat += m.fat || 0;
-        fiber += m.fiber || 0;
-        sodium += m.sodium || 0;
-        calcium += m.calcium || 0;
-        iron += m.iron || 0;
-        vitC += m.vitaminC || 0;
-      }
-
-      const diff = totalQuota - eaten;
-      const summaryBox = document.getElementById('summaryBox');
-      if (diff >= 0) {
-        summaryBox.classList.remove('over');
-        document.getElementById('summaryTitle').textContent = '本輪還可攝取（熱量赤字）';
-        document.getElementById('remainingKcal').textContent = `${diff} kcal`;
-      } else {
-        summaryBox.classList.add('over');
-        document.getElementById('summaryTitle').textContent = '本輪已超標（熱量過多）';
-        document.getElementById('remainingKcal').textContent = `${Math.abs(diff)} kcal`;
-      }
-
-      document.getElementById('formulaText').textContent = `總額度 ${totalQuota}（目標 ${baseTarget} + 運動 ${burn}）－ 已吃 ${eaten}`;
-      document.getElementById('macroSummaryRow').innerHTML = `
-        <span>已吃: <b>${eaten} kcal</b></span>
-        <span>蛋白: <b>${protein}g</b></span>
-        <span>碳水: <b>${carbs}g</b></span>
-        <span>脂肪: <b>${fat}g</b></span>
-      `;
-
-      const waterGoal = Math.round((Number(settings.weight) || 65) * 30);
-      const water = cLog.water || 0;
-      const pct = Math.min(100, Math.round((water / waterGoal) * 100));
-      document.getElementById('waterText').textContent = `${water} / ${waterGoal} ml`;
-      document.getElementById('waterPct').textContent = `${pct}%`;
-      document.getElementById('waterBarFill').style.width = `${pct}%`;
-
-      const chartEl = document.getElementById('chart7d');
-      chartEl.innerHTML = '';
-      const [ty, tm, td] = realTodayStr.split('-').map(Number);
-      const baseDateObj = new Date(ty, tm - 1, td);
-      let recordedSum = 0, recordedDays = 0;
-      const daysData = [];
-
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(baseDateObj);
-        d.setDate(d.getDate() - i);
-        const ymd = formatDateYMD(d);
-        const shiftKey = `${ymd}_19`;
-        const entry = logs[shiftKey] || logs[ymd] || { burn: 0, meals: [] };
-        const dEaten = sumMealsCalories(entry);
-        const dQuota = baseTarget + (Number(entry.burn) || 0);
-        if (dEaten > 0) { recordedSum += dEaten; recordedDays++; }
-        daysData.push({ ymd, shiftKey, label: `${d.getMonth() + 1}/${d.getDate()}`, eaten: dEaten, quota: dQuota });
-      }
-
-      const maxVal = Math.max(baseTarget, ...daysData.map(x => x.eaten), 1);
-      for (const item of daysData) {
-        const col = document.createElement('div');
-        col.className = 'bar-col' + (item.eaten > item.quota ? ' over' : '') + (item.ymd === selectedCalendarDateStr ? ' active' : '');
-        const heightPct = item.eaten > 0 ? Math.max(8, Math.round((item.eaten / maxVal) * 75)) : 4;
-        col.innerHTML = `
-          <div class="bar-val">${item.eaten > 0 ? item.eaten : '-'}</div>
-          <div class="bar-fill" style="height:${heightPct}px;"></div>
-          <div class="bar-date">${item.label}</div>
-        `;
-        col.onclick = () => {
-          selectedCalendarDateStr = item.ymd;
-          selectedCycleKey = (Number(settings.resetHour) === 19 && logs[item.shiftKey]) ? item.shiftKey : (logs[item.ymd] ? item.ymd : getCycleKeyForDate(item.ymd));
-          renderAll();
-        };
-        chartEl.appendChild(col);
-      }
-      document.getElementById('avg7dLabel').textContent = recordedDays > 0 ? `有紀錄日均 ${Math.round(recordedSum / recordedDays)} kcal` : '';
-
-      const w = Number(settings.weight) || 65;
-      const isFemale = settings.gender === 'female';
-      const targets = [
-        { name: '蛋白質', val: protein, target: Math.round(w * 1.6), unit: 'g', type: 'min' },
-        { name: '碳水化合物', val: carbs, target: Math.round((baseTarget * 0.45) / 4), unit: 'g', type: 'max' },
-        { name: '脂肪', val: fat, target: Math.round((baseTarget * 0.28) / 9), unit: 'g', type: 'max' },
-        { name: '膳食纖維', val: fiber, target: 25, unit: 'g', type: 'min' },
-        { name: '鈉', val: sodium, target: 2400, unit: 'mg', type: 'max' },
-        { name: '鈣', val: calcium, target: 1000, unit: 'mg', type: 'min' },
-        { name: '鐵', val: Number(iron.toFixed(1)), target: isFemale ? 15 : 10, unit: 'mg', type: 'min' },
-        { name: '維生素 C', val: vitC, target: 100, unit: 'mg', type: 'min' }
-      ];
-
-      document.getElementById('nutrientChecklist').innerHTML = targets.map(t => {
-        let badgeHtml = '';
-        if (t.type === 'min') {
-          if (t.val >= t.target) badgeHtml = `<span class="badge badge-ok">已達標</span>`;
-          else badgeHtml = `<span class="badge badge-warn">不夠 (差${Math.round((t.target - t.val) * 10) / 10}${t.unit})</span>`;
-        } else {
-          if (t.val <= t.target) badgeHtml = `<span class="badge badge-ok">未超標</span>`;
-          else badgeHtml = `<span class="badge badge-over">已超標 (+${Math.round(t.val - t.target)}${t.unit})</span>`;
-        }
-        return `<div class="nutrient-item"><span><b>${t.name}</b> · ${t.val} / ${t.target} ${t.unit}</span>${badgeHtml}</div>`;
-      }).join('');
-
-      const showRoast = (settings.roastMode || 'on') === 'on';
-      const mealListEl = document.getElementById('mealList');
-      if (cLog.meals.length === 0) {
-        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>`;
-      } else {
-        mealListEl.innerHTML = cLog.meals.map(m => {
-          const imgs = Array.isArray(m.images) ? m.images.slice(0, 4) : [];
-          let collageHtml = '';
-          if (imgs.length > 0) {
-            const countClass = `c-${Math.min(4, imgs.length)}`;
-            collageHtml = `
-              <div class="meal-collage ${countClass}" onclick="viewMealPhotos('${m.id}')" title="點擊放大照片">
-                ${imgs.map(src => `<img src="${src}" alt="餐點照片" />`).join('')}
-              </div>
-            `;
-          }
-
-          const roastHtml = (showRoast && m.roast)
-            ? `<div class="roast-banner"><span>${m.roast}</span></div>`
-            : '';
-
-          return `
-            <div class="meal-card">
-              ${roastHtml}
-              <div class="meal-body">
-                ${collageHtml}
-                <div class="meal-info">
-                  <div class="meal-header-row">
-                    <span class="meal-tag">${m.mealType}</span>
-                    <span class="meal-time">${m.timeStr || ''}</span>
-                  </div>
-                  <div class="meal-name">${m.name}</div>
-                  <div class="meal-kcal-big ${m.calories >= 900 ? 'high' : ''}">🔥 ${m.calories} 卡路里</div>
-                  <div class="meal-macros-line">
-                    <span>🍗 ${m.protein}g</span>
-                    <span>🌾 ${m.carbs}g</span>
-                    <span>🧈 ${m.fat}g</span>
-                  </div>
-                  ${m.description ? `<div class="meal-desc">${m.description}</div>` : ''}
-                  <div class="meal-micros">
-                    纖維 ${m.fiber}g · 鈉 ${m.sodium}mg · 鈣 ${m.calcium}mg · 鐵 ${m.iron}mg · 維C ${m.vitaminC}mg
-                  </div>
-                  <div class="meal-footer-actions">
-                    <button class="link-btn" onclick="openEditMeal('${m.id}')">編輯</button>
-                    <button class="link-btn" style="color:var(--danger);" onclick="deleteMeal('${m.id}')">刪除</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    handleUrlBurnParam();
-    if (!settings.apiKey) {
-      fillSettingsForm();
-      settingsPanel.classList.remove('hidden');
-    }
-    renderAll();
-  </script>
-</body>
-</html>
+          showAlert('匯入失敗：
