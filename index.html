@@ -298,9 +298,7 @@
     let settings = loadSettings();
     let logs = loadLogs();
 
-    // 畫面顯示的日曆日期一律照正常今天起算
     let selectedCalendarDateStr = getRealTodayStr();
-    // 實際用來計算/存取熱量、飲水、運動的「計費輪次鍵值」
     let selectedCycleKey = getCurrentCycleKey();
     let selectedImagesBase64 = [];
 
@@ -333,7 +331,6 @@
       return {};
     }
 
-    // 相容舊版/不同結構的紀錄格式，確保每筆都有 burn / water / meals
     function normalizeLogsMap(rawObj) {
       if (!rawObj || typeof rawObj !== 'object') return {};
       const source = rawObj.logs && typeof rawObj.logs === 'object' ? rawObj.logs : rawObj;
@@ -380,16 +377,10 @@
       return `${y}年${Number(m)}月${Number(d)}日`;
     }
 
-    // 正常日曆今日（不受 19:00 影響）
     function getRealTodayStr() {
       return formatDateYMD(new Date());
     }
 
-    // 依重算小時取得「目前正在進行的熱量輪次鍵值」
-    // 若 resetHour = 19：
-    // - 現在 14:30（< 19）→ 仍在 2026-11-30 19:00 開始的那一輪（key: "2026-11-30_19"）
-    // - 現在 19:05（>= 19）→ 進入 2026-12-01 19:00 開始的新一輪（key: "2026-12-01_19"）
-    // 若 resetHour = 0 → 直接用當天日期（key: "2026-12-01"）
     function getCurrentCycleKey() {
       const hour = Number(settings.resetHour) || 0;
       const now = new Date();
@@ -403,7 +394,6 @@
       return formatDateYMD(now);
     }
 
-    // 取得目前檢視日期對應的資料（若當輪尚無資料，且是 19:00 重算模式、現在還沒到 19:00，也會自動帶入當天一般日期已有的舊紀錄方便檢視）
     function getCycleLog(cycleKey) {
       if (!logs[cycleKey]) {
         const realToday = getRealTodayStr();
@@ -517,6 +507,60 @@
       renderAll();
     };
 
+    // 圖片壓縮函式：將最長邊縮至 maxDim（預設 800px）、JPEG 品質 quality（預設 0.7）
+    async function compressImageToBase64(file, maxDim = 800, quality = 0.7) {
+      try {
+        if (typeof createImageBitmap === 'function') {
+          const bitmap = await createImageBitmap(file);
+          let w = bitmap.width;
+          let h = bitmap.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0, w, h);
+          bitmap.close();
+          return canvas.toDataURL('image/jpeg', quality);
+        }
+      } catch (e) {}
+
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const photoInput = document.getElementById('photoInput');
     document.getElementById('uploadBox').addEventListener('click', () => photoInput.click());
 
@@ -533,41 +577,19 @@
         return;
       }
 
-      prompt.textContent = `📷 已選擇 ${files.length} 張照片（點擊可重新選取）`;
+      prompt.textContent = `📷 正在壓縮並載入 ${files.length} 張照片...`;
       grid.classList.remove('hidden');
 
       for (const file of files) {
-        const compressed = await compressImage(file, 1024, 0.8);
+        const compressed = await compressImageToBase64(file, 800, 0.7);
         selectedImagesBase64.push(compressed);
         const img = document.createElement('img');
         img.src = compressed;
         grid.appendChild(img);
       }
-    });
 
-    function compressImage(file, maxDim, quality) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-              else { w = Math.round(w * maxDim / h); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+      prompt.textContent = `📷 已選擇 ${selectedImagesBase64.length} 張照片（已縮圖省流量，點擊可重選）`;
+    });
 
     function safeParseAiJson(rawText) {
       let cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -641,15 +663,13 @@
         });
       }
 
-      const models = ['gemini-4-hydrogen', 'gemini-3.8-flash'];
+      const models = ['gemini-3.8-flash'];
       let parsedResult = null;
       let lastErr = '';
 
       for (let i = 0; i < models.length; i++) {
         const model = models[i];
-        statusMsg.textContent = i === 0
-          ? `⏳ 正在使用 ${model} 分析營養成分...`
-          : `⏳ 伺服器忙碌，自動重試 ${model}（第 ${i + 1} 次）...`;
+        statusMsg.textContent = `⏳ 正在使用 ${model} 分析營養成分...`;
 
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
@@ -840,7 +860,6 @@
       document.getElementById('waterPct').textContent = `${pct}%`;
       document.getElementById('waterBarFill').style.width = `${pct}%`;
 
-      // 近 7 天走勢（依正常日曆往前推 6 天，並同時吃得到 _19 與一般日期紀錄）
       const chartEl = document.getElementById('chart7d');
       chartEl.innerHTML = '';
       const [ty, tm, td] = realTodayStr.split('-').map(Number);
