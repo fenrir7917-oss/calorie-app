@@ -54,6 +54,7 @@
     .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 10px; font-size: 0.85rem; border-radius: 8px; width: auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .upload-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; margin-bottom: 12px; background: var(--bg); }
     .preview-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
     .preview-grid img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
@@ -86,13 +87,15 @@
     .meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.75rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-right: 6px; }
     .meal-kcal { font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .meal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
     .meal-desc { font-size: 0.82rem; color: var(--subtext); margin: 4px 0; }
     .meal-nutrients { font-size: 0.8rem; color: var(--text); opacity: 0.85; }
     .hidden { display: none !important; }
     .status-msg { text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--warn); margin-top: 10px; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
-    .modal-card { background: var(--card); border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; border: 1px solid var(--border); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; overflow-y: auto; }
+    .modal-card { background: var(--card); border-radius: 16px; padding: 20px; max-width: 420px; width: 100%; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+    .modal-card input, .modal-card select { margin-bottom: 10px; padding: 8px 10px; font-size: 0.95rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
     .link-btn { background: none; border: none; color: var(--blue); font-size: 0.95rem; font-weight: 700; cursor: pointer; padding: 6px 10px; }
   </style>
 </head>
@@ -271,6 +274,85 @@
     </div>
   </div>
 
+  <!-- 編輯餐點彈窗 -->
+  <div class="modal-overlay hidden" id="editMealModal">
+    <div class="modal-card">
+      <div class="card-title" style="margin-bottom:10px;">
+        <span>✏️ 編輯飲食紀錄</span>
+      </div>
+      <input type="hidden" id="editMealId" />
+
+      <div class="grid-2">
+        <div>
+          <label>餐別</label>
+          <select id="editMealType">
+            <option value="早餐">早餐</option>
+            <option value="午餐">午餐</option>
+            <option value="晚餐">晚餐</option>
+            <option value="點心/飲料">點心/飲料</option>
+            <option value="宵夜">宵夜</option>
+          </select>
+        </div>
+        <div>
+          <label>熱量 (kcal)</label>
+          <input type="number" id="editCalories" min="0" step="1" />
+        </div>
+      </div>
+
+      <label>餐點名稱</label>
+      <input type="text" id="editName" />
+
+      <label>份量 / 估算說明</label>
+      <input type="text" id="editDescription" />
+
+      <div class="grid-3">
+        <div>
+          <label>蛋白 (g)</label>
+          <input type="number" id="editProtein" min="0" step="1" />
+        </div>
+        <div>
+          <label>碳水 (g)</label>
+          <input type="number" id="editCarbs" min="0" step="1" />
+        </div>
+        <div>
+          <label>脂肪 (g)</label>
+          <input type="number" id="editFat" min="0" step="1" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label>纖維 (g)</label>
+          <input type="number" id="editFiber" min="0" step="1" />
+        </div>
+        <div>
+          <label>鈉 (mg)</label>
+          <input type="number" id="editSodium" min="0" step="1" />
+        </div>
+        <div>
+          <label>鈣 (mg)</label>
+          <input type="number" id="editCalcium" min="0" step="1" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>鐵 (mg)</label>
+          <input type="number" id="editIron" min="0" step="0.1" />
+        </div>
+        <div>
+          <label>維生素 C (mg)</label>
+          <input type="number" id="editVitaminC" min="0" step="1" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="cancelEditMealBtn">取消</button>
+        <button class="btn btn-sm" id="saveEditMealBtn">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 提示彈窗 -->
   <div class="modal-overlay hidden" id="alertModal">
     <div class="modal-card">
@@ -435,6 +517,61 @@
 
     document.getElementById('alertModalCloseBtn').addEventListener('click', () => {
       document.getElementById('alertModal').classList.add('hidden');
+    });
+
+    // 重新編輯食物紀錄功能
+    window.openEditMeal = function(id) {
+      const cLog = getCycleLog(selectedCycleKey);
+      const meal = cLog.meals.find(m => String(m.id) === String(id));
+      if (!meal) return;
+
+      document.getElementById('editMealId').value = String(meal.id);
+      document.getElementById('editMealType').value = meal.mealType || '早餐';
+      document.getElementById('editName').value = meal.name || '';
+      document.getElementById('editDescription').value = meal.description || '';
+      document.getElementById('editCalories').value = meal.calories ?? 0;
+      document.getElementById('editProtein').value = meal.protein ?? 0;
+      document.getElementById('editCarbs').value = meal.carbs ?? 0;
+      document.getElementById('editFat').value = meal.fat ?? 0;
+      document.getElementById('editFiber').value = meal.fiber ?? 0;
+      document.getElementById('editSodium').value = meal.sodium ?? 0;
+      document.getElementById('editCalcium').value = meal.calcium ?? 0;
+      document.getElementById('editIron').value = meal.iron ?? 0;
+      document.getElementById('editVitaminC').value = meal.vitaminC ?? 0;
+
+      document.getElementById('editMealModal').classList.remove('hidden');
+    };
+
+    document.getElementById('cancelEditMealBtn').addEventListener('click', () => {
+      document.getElementById('editMealModal').classList.add('hidden');
+    });
+
+    document.getElementById('saveEditMealBtn').addEventListener('click', () => {
+      const id = document.getElementById('editMealId').value;
+      const cLog = getCycleLog(selectedCycleKey);
+      const idx = cLog.meals.findIndex(m => String(m.id) === String(id));
+      if (idx === -1) return;
+
+      const nameVal = document.getElementById('editName').value.trim();
+      cLog.meals[idx] = {
+        ...cLog.meals[idx],
+        mealType: document.getElementById('editMealType').value,
+        name: nameVal || '未命名餐點',
+        description: document.getElementById('editDescription').value.trim(),
+        calories: Math.max(0, Math.round(Number(document.getElementById('editCalories').value) || 0)),
+        protein: Math.max(0, Math.round(Number(document.getElementById('editProtein').value) || 0)),
+        carbs: Math.max(0, Math.round(Number(document.getElementById('editCarbs').value) || 0)),
+        fat: Math.max(0, Math.round(Number(document.getElementById('editFat').value) || 0)),
+        fiber: Math.max(0, Math.round(Number(document.getElementById('editFiber').value) || 0)),
+        sodium: Math.max(0, Math.round(Number(document.getElementById('editSodium').value) || 0)),
+        calcium: Math.max(0, Math.round(Number(document.getElementById('editCalcium').value) || 0)),
+        iron: Math.max(0, Number((Number(document.getElementById('editIron').value) || 0).toFixed(1))),
+        vitaminC: Math.max(0, Math.round(Number(document.getElementById('editVitaminC').value) || 0))
+      };
+
+      saveLogsToStorage();
+      document.getElementById('editMealModal').classList.add('hidden');
+      renderAll();
     });
 
     function handleUrlBurnParam() {
@@ -736,7 +873,7 @@
 
     window.deleteMeal = function(id) {
       const cLog = getCycleLog(selectedCycleKey);
-      cLog.meals = cLog.meals.filter(m => m.id !== id);
+      cLog.meals = cLog.meals.filter(m => String(m.id) !== String(id));
       saveLogsToStorage();
       renderAll();
     };
@@ -938,7 +1075,10 @@
               <div><span class="meal-tag">${m.mealType}</span><b>${m.name}</b></div>
               <div style="text-align:right;">
                 <div class="meal-kcal">${m.calories} kcal</div>
-                <button class="link-btn" style="color:var(--danger); font-size:0.8rem; padding:2px 0;" onclick="deleteMeal(${m.id})">刪除</button>
+                <div class="meal-actions">
+                  <button class="link-btn" style="font-size:0.8rem; padding:2px 0;" onclick="openEditMeal('${m.id}')">編輯</button>
+                  <button class="link-btn" style="color:var(--danger); font-size:0.8rem; padding:2px 0;" onclick="deleteMeal('${m.id}')">刪除</button>
+                </div>
               </div>
             </div>
             ${m.description ? `<div class="meal-desc">${m.description}</div>` : ''}
