@@ -44,7 +44,7 @@
     h1 { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 6px; }
     .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 1.1rem; cursor: pointer; }
     .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid var(--border); }
-    .card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     label { display: block; font-size: 0.85rem; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
     input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 1rem; margin-bottom: 12px; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
@@ -52,10 +52,8 @@
     .btn:active { background: var(--primary-dark); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 0.85rem; border-radius: 8px; width: auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .upload-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; margin-bottom: 12px; background: var(--bg); }
     .preview-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
     .preview-grid img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
@@ -65,7 +63,7 @@
     .summary-box.over { background: var(--danger-bg); border-color: var(--danger); }
     .big-num { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
     .summary-box.over .big-num { color: var(--danger); }
-    .macro-row { display: flex; justify-content: space-around; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.85rem; }
+    .macro-row { display: flex; justify-content: space-around; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.85rem; flex-wrap: wrap; gap: 6px; }
     .water-bar-bg { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; border: 1px solid var(--border); }
     .water-bar-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.3s; }
     .water-btns { display: flex; gap: 8px; }
@@ -82,7 +80,7 @@
     .badge-ok { background: var(--ok-bg); color: var(--primary); }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
     .badge-over { background: var(--danger-bg); color: var(--danger); }
-    .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
+    .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
     .meal-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
     .meal-item:last-child { border-bottom: none; }
     .meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -115,10 +113,10 @@
       <label>Gemini API Key（必填，僅存於本機瀏覽器）</label>
       <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy 開頭的 API Key" />
 
-      <label>作息換日時間（可依各自班別獨立設定）</label>
-      <select id="dayStartHourInput">
-        <option value="0">00:00 換日（一般作息：00:00 ～ 23:59）</option>
-        <option value="19">19:00 換日（大夜班作息：19:00 ～ 隔天 18:59）</option>
+      <label>每日熱量重算時間點</label>
+      <select id="resetHourInput">
+        <option value="0">00:00 重算（一般作息）</option>
+        <option value="19">19:00 重算（大夜班：19:00 起重新算新一輪）</option>
       </select>
 
       <div class="grid-2">
@@ -202,7 +200,7 @@
       <div class="card-title">
         <span>📅 每日熱量與盈虧</span>
         <div style="display:flex; align-items:center; gap:6px;">
-          <span class="badge-shift hidden" id="shiftBadge">🌙 夜班 19:00 換日</span>
+          <span class="badge-shift hidden" id="shiftBadge">19:00 重算週期</span>
           <span id="currentDateLabel" style="font-size:0.9rem; color:var(--subtext);"></span>
         </div>
       </div>
@@ -215,23 +213,23 @@
           <input type="number" id="baseTargetDisplay" readonly />
         </div>
         <div>
-          <label>今日運動消耗 (kcal)</label>
+          <label>本輪運動消耗 (kcal)</label>
           <input type="number" id="burnInput" placeholder="0" />
         </div>
       </div>
 
       <div class="summary-box" id="summaryBox">
-        <div id="summaryTitle" style="font-size:0.88rem; font-weight:700;">今日還可攝取（熱量赤字）</div>
+        <div id="summaryTitle" style="font-size:0.88rem; font-weight:700;">本輪還可攝取（熱量赤字）</div>
         <div class="big-num" id="remainingKcal">0 kcal</div>
         <div id="formulaText" style="font-size:0.8rem; color:var(--subtext);"></div>
         <div class="macro-row" id="macroSummaryRow"></div>
       </div>
     </div>
 
-    <!-- 今日飲水 -->
+    <!-- 飲水 -->
     <div class="card">
       <div class="card-title">
-        <span>💧 今日飲水：<span id="waterText">0 / 2000 ml</span></span>
+        <span>💧 本輪飲水：<span id="waterText">0 / 2000 ml</span></span>
         <span id="waterPct" style="font-size:0.9rem; color:var(--blue);">0%</span>
       </div>
       <div class="water-bar-bg">
@@ -253,19 +251,19 @@
       <div class="chart-7d" id="chart7d"></div>
     </div>
 
-    <!-- 每日攝取元素盤點 -->
+    <!-- 攝取元素盤點 -->
     <div class="card">
       <div class="card-title">
-        <span>🧪 每日攝取元素盤點</span>
-        <span style="font-size:0.78rem; color:var(--subtext);">依當日紀錄與個人目標比對</span>
+        <span>🧪 攝取元素盤點</span>
+        <span style="font-size:0.78rem; color:var(--subtext);">依所選週期與個人目標比對</span>
       </div>
       <div id="nutrientChecklist"></div>
     </div>
 
-    <!-- 當日飲食明細 -->
+    <!-- 飲食明細 -->
     <div class="card">
       <div class="card-title">
-        <span>🍽️ 當日飲食明細</span>
+        <span>🍽️ 飲食明細</span>
         <button class="btn btn-secondary btn-sm" id="backTodayBtn" style="display:none;">回到今日</button>
       </div>
       <div id="mealList"></div>
@@ -288,7 +286,7 @@
 
     const DEFAULT_SETTINGS = {
       apiKey: '',
-      dayStartHour: 0,
+      resetHour: 19,
       gender: 'male',
       age: 30,
       height: 170,
@@ -299,13 +297,24 @@
 
     let settings = loadSettings();
     let logs = loadLogs();
-    let selectedDateStr = getLogicalTodayStr();
+
+    // 畫面顯示的日曆日期一律照正常今天起算
+    let selectedCalendarDateStr = getRealTodayStr();
+    // 實際用來計算/存取熱量、飲水、運動的「計費輪次鍵值」
+    let selectedCycleKey = getCurrentCycleKey();
     let selectedImagesBase64 = [];
 
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
-        if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = { ...DEFAULT_SETTINGS, ...parsed };
+          if (typeof parsed.resetHour === 'undefined' && typeof parsed.dayStartHour !== 'undefined') {
+            merged.resetHour = Number(parsed.dayStartHour) || 0;
+          }
+          return merged;
+        }
         const legacyKey = localStorage.getItem('gemini_api_key');
         if (legacyKey) return { ...DEFAULT_SETTINGS, apiKey: legacyKey };
       } catch (e) {}
@@ -319,23 +328,44 @@
     function loadLogs() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_LOGS);
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeLogsMap(JSON.parse(raw));
       } catch (e) {}
       return {};
     }
 
-    function saveLogsToStorage() {
-      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+    // 相容舊版/不同結構的紀錄格式，確保每筆都有 burn / water / meals
+    function normalizeLogsMap(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return {};
+      const source = rawObj.logs && typeof rawObj.logs === 'object' ? rawObj.logs : rawObj;
+      const result = {};
+      for (const [k, v] of Object.entries(source)) {
+        if (!v || typeof v !== 'object') continue;
+        const meals = Array.isArray(v.meals) ? v.meals : (Array.isArray(v.items) ? v.items : []);
+        result[k] = {
+          burn: Number(v.burn ?? v.exercise ?? 0) || 0,
+          water: Number(v.water ?? v.waterMl ?? 0) || 0,
+          meals: meals.map((m, idx) => ({
+            id: m.id || (Date.now() + idx),
+            mealType: m.mealType || m.type || '餐點',
+            name: m.name || m.title || '未命名餐點',
+            description: m.description || m.desc || '',
+            calories: Math.round(Number(m.calories ?? m.kcal ?? 0) || 0),
+            protein: Math.round(Number(m.protein ?? 0) || 0),
+            carbs: Math.round(Number(m.carbs ?? 0) || 0),
+            fat: Math.round(Number(m.fat ?? 0) || 0),
+            fiber: Math.round(Number(m.fiber ?? 0) || 0),
+            sodium: Math.round(Number(m.sodium ?? 0) || 0),
+            calcium: Math.round(Number(m.calcium ?? 0) || 0),
+            iron: Number((Number(m.iron ?? 0) || 0).toFixed(1)),
+            vitaminC: Math.round(Number(m.vitaminC ?? m.vitC ?? 0) || 0)
+          }))
+        };
+      }
+      return result;
     }
 
-    // 依設定的換日小時計算「邏輯今日」YYYY-MM-DD
-    function getLogicalTodayStr() {
-      const now = new Date();
-      const startHour = Number(settings.dayStartHour) || 0;
-      if (startHour > 0 && now.getHours() < startHour) {
-        now.setDate(now.getDate() - 1);
-      }
-      return formatDateYMD(now);
+    function saveLogsToStorage() {
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
     }
 
     function formatDateYMD(d) {
@@ -350,11 +380,45 @@
       return `${y}年${Number(m)}月${Number(d)}日`;
     }
 
-    function getDayLog(dateStr) {
-      if (!logs[dateStr]) {
-        logs[dateStr] = { burn: 0, water: 0, meals: [] };
+    // 正常日曆今日（不受 19:00 影響）
+    function getRealTodayStr() {
+      return formatDateYMD(new Date());
+    }
+
+    // 依重算小時取得「目前正在進行的熱量輪次鍵值」
+    // 若 resetHour = 19：
+    // - 現在 14:30（< 19）→ 仍在 2026-11-30 19:00 開始的那一輪（key: "2026-11-30_19"）
+    // - 現在 19:05（>= 19）→ 進入 2026-12-01 19:00 開始的新一輪（key: "2026-12-01_19"）
+    // 若 resetHour = 0 → 直接用當天日期（key: "2026-12-01"）
+    function getCurrentCycleKey() {
+      const hour = Number(settings.resetHour) || 0;
+      const now = new Date();
+      if (hour === 19) {
+        const d = new Date(now);
+        if (d.getHours() < 19) {
+          d.setDate(d.getDate() - 1);
+        }
+        return `${formatDateYMD(d)}_19`;
       }
-      return logs[dateStr];
+      return formatDateYMD(now);
+    }
+
+    // 取得目前檢視日期對應的資料（若當輪尚無資料，且是 19:00 重算模式、現在還沒到 19:00，也會自動帶入當天一般日期已有的舊紀錄方便檢視）
+    function getCycleLog(cycleKey) {
+      if (!logs[cycleKey]) {
+        const realToday = getRealTodayStr();
+        if (cycleKey.endsWith('_19') && logs[realToday] && (logs[realToday].meals?.length || logs[realToday].burn || logs[realToday].water)) {
+          logs[cycleKey] = {
+            burn: logs[realToday].burn || 0,
+            water: logs[realToday].water || 0,
+            meals: [...(logs[realToday].meals || [])]
+          };
+          saveLogsToStorage();
+        } else {
+          logs[cycleKey] = { burn: 0, water: 0, meals: [] };
+        }
+      }
+      return logs[cycleKey];
     }
 
     function calculateBaseTarget() {
@@ -382,27 +446,25 @@
       document.getElementById('alertModal').classList.add('hidden');
     });
 
-    // 解析網址 ?burn= 參數並存入邏輯今日
     function handleUrlBurnParam() {
       const params = new URLSearchParams(window.location.search);
       if (params.has('burn')) {
         const rawBurn = params.get('burn');
         const val = Math.round(parseFloat(rawBurn));
         if (!isNaN(val) && val >= 0) {
-          const todayStr = getLogicalTodayStr();
-          selectedDateStr = todayStr;
-          const dayLog = getDayLog(todayStr);
-          dayLog.burn = val;
+          selectedCalendarDateStr = getRealTodayStr();
+          selectedCycleKey = getCurrentCycleKey();
+          const cLog = getCycleLog(selectedCycleKey);
+          cLog.burn = val;
           saveLogsToStorage();
           const banner = document.getElementById('burnBanner');
-          banner.textContent = `⚡ 已自動帶入今日運動消耗：${val} kcal`;
+          banner.textContent = `⚡ 已自動帶入本輪運動消耗：${val} kcal`;
           banner.classList.remove('hidden');
         }
         window.history.replaceState({}, document.title, window.location.pathname);
       }
     }
 
-    // 設定面板控制
     const settingsPanel = document.getElementById('settingsPanel');
     document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
       fillSettingsForm();
@@ -414,7 +476,7 @@
 
     function fillSettingsForm() {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
-      document.getElementById('dayStartHourInput').value = String(settings.dayStartHour || 0);
+      document.getElementById('resetHourInput').value = String(settings.resetHour ?? 19);
       document.getElementById('genderInput').value = settings.gender || 'male';
       document.getElementById('ageInput').value = settings.age || 30;
       document.getElementById('heightInput').value = settings.height || 170;
@@ -425,7 +487,7 @@
 
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       settings.apiKey = document.getElementById('apiKeyInput').value.trim();
-      settings.dayStartHour = Number(document.getElementById('dayStartHourInput').value) || 0;
+      settings.resetHour = Number(document.getElementById('resetHourInput').value) || 0;
       settings.gender = document.getElementById('genderInput').value;
       settings.age = Number(document.getElementById('ageInput').value) || 30;
       settings.height = Number(document.getElementById('heightInput').value) || 170;
@@ -433,30 +495,28 @@
       settings.goal = document.getElementById('goalInput').value;
       settings.customTarget = document.getElementById('customTargetInput').value.trim();
       saveSettingsToStorage();
-      selectedDateStr = getLogicalTodayStr();
+      selectedCalendarDateStr = getRealTodayStr();
+      selectedCycleKey = getCurrentCycleKey();
       settingsPanel.classList.add('hidden');
       renderAll();
       showAlert('設定已儲存！');
     });
 
-    // 運動消耗手動修改
     document.getElementById('burnInput').addEventListener('change', (e) => {
       const val = Math.max(0, Math.round(Number(e.target.value) || 0));
-      const dayLog = getDayLog(selectedDateStr);
-      dayLog.burn = val;
+      const cLog = getCycleLog(selectedCycleKey);
+      cLog.burn = val;
       saveLogsToStorage();
       renderAll();
     });
 
-    // 飲水增減
     window.addWater = function(delta) {
-      const dayLog = getDayLog(selectedDateStr);
-      dayLog.water = Math.max(0, (dayLog.water || 0) + delta);
+      const cLog = getCycleLog(selectedCycleKey);
+      cLog.water = Math.max(0, (cLog.water || 0) + delta);
       saveLogsToStorage();
       renderAll();
     };
 
-    // 圖片選擇與壓縮
     const photoInput = document.getElementById('photoInput');
     document.getElementById('uploadBox').addEventListener('click', () => photoInput.click());
 
@@ -509,7 +569,6 @@
       });
     }
 
-    // 強健 JSON 修復解析器（防呆 Expected '}' 或多餘 Markdown 文字）
     function safeParseAiJson(rawText) {
       let cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
       const firstBrace = cleaned.indexOf('{');
@@ -524,7 +583,6 @@
             return JSON.parse(cleaned.slice(0, lastBrace + 1));
           } catch (e2) {}
         }
-        // 嘗試補齊未閉合引號與大括號
         let repaired = cleaned;
         const quoteCount = (repaired.match(/"/g) || []).length;
         if (quoteCount % 2 !== 0) repaired += '"';
@@ -537,7 +595,6 @@
       }
     }
 
-    // AI 分析送出
     document.getElementById('analyzeBtn').addEventListener('click', async () => {
       if (!settings.apiKey) {
         fillSettingsForm();
@@ -625,8 +682,8 @@
         return;
       }
 
-      const dayLog = getDayLog(selectedDateStr);
-      dayLog.meals.push({
+      const cLog = getCycleLog(selectedCycleKey);
+      cLog.meals.push({
         id: Date.now(),
         mealType: document.getElementById('mealTypeInput').value,
         name: parsedResult.name || desc || '未命名餐點',
@@ -653,25 +710,25 @@
     });
 
     window.deleteMeal = function(id) {
-      const dayLog = getDayLog(selectedDateStr);
-      dayLog.meals = dayLog.meals.filter(m => m.id !== id);
+      const cLog = getCycleLog(selectedCycleKey);
+      cLog.meals = cLog.meals.filter(m => m.id !== id);
       saveLogsToStorage();
       renderAll();
     };
 
     document.getElementById('backTodayBtn').addEventListener('click', () => {
-      selectedDateStr = getLogicalTodayStr();
+      selectedCalendarDateStr = getRealTodayStr();
+      selectedCycleKey = getCurrentCycleKey();
       renderAll();
     });
 
-    // 匯出與匯入 JSON
     document.getElementById('exportBtn').addEventListener('click', () => {
       const payload = { version: 2, exportedAt: new Date().toISOString(), settings, logs };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `calorie-backup-${getLogicalTodayStr()}.json`;
+      a.download = `calorie-backup-${getRealTodayStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -687,11 +744,20 @@
       reader.onload = (ev) => {
         try {
           const data = JSON.parse(ev.target.result);
-          if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
-          if (data.logs) logs = data.logs;
+          if (data.settings) {
+            settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            if (typeof data.settings.resetHour === 'undefined' && typeof data.settings.dayStartHour !== 'undefined') {
+              settings.resetHour = Number(data.settings.dayStartHour) || 0;
+            }
+          }
+          const importedLogs = normalizeLogsMap(data.logs || data);
+          if (Object.keys(importedLogs).length > 0) {
+            logs = { ...logs, ...importedLogs };
+          }
           saveSettingsToStorage();
           saveLogsToStorage();
-          selectedDateStr = getLogicalTodayStr();
+          selectedCalendarDateStr = getRealTodayStr();
+          selectedCycleKey = getCurrentCycleKey();
           fillSettingsForm();
           renderAll();
           showAlert('備份檔匯入還原成功！');
@@ -702,29 +768,40 @@
       reader.readAsText(file);
     });
 
-    // 畫面渲染
+    function getCycleKeyForDate(ymd) {
+      return Number(settings.resetHour) === 19 ? `${ymd}_19` : ymd;
+    }
+
+    function sumMealsCalories(entry) {
+      if (!entry || !Array.isArray(entry.meals)) return 0;
+      return entry.meals.reduce((acc, cur) => acc + (cur.calories || 0), 0);
+    }
+
     function renderAll() {
-      const todayStr = getLogicalTodayStr();
-      const dayLog = getDayLog(selectedDateStr);
+      const realTodayStr = getRealTodayStr();
+      const currentCycleKey = getCurrentCycleKey();
+      if (!selectedCycleKey) selectedCycleKey = currentCycleKey;
+
+      const cLog = getCycleLog(selectedCycleKey);
       const baseTarget = calculateBaseTarget();
-      const burn = Number(dayLog.burn) || 0;
+      const burn = Number(cLog.burn) || 0;
       const totalQuota = baseTarget + burn;
 
-      // 作息標籤顯示
       const shiftBadge = document.getElementById('shiftBadge');
-      if (Number(settings.dayStartHour) === 19) {
+      if (Number(settings.resetHour) === 19) {
         shiftBadge.classList.remove('hidden');
       } else {
         shiftBadge.classList.add('hidden');
       }
 
-      document.getElementById('currentDateLabel').textContent = formatDateDisplay(selectedDateStr);
-      document.getElementById('backTodayBtn').style.display = selectedDateStr !== todayStr ? 'inline-block' : 'none';
+      document.getElementById('currentDateLabel').textContent = formatDateDisplay(selectedCalendarDateStr);
+      document.getElementById('backTodayBtn').style.display =
+        (selectedCalendarDateStr !== realTodayStr || selectedCycleKey !== currentCycleKey) ? 'inline-block' : 'none';
       document.getElementById('baseTargetDisplay').value = baseTarget;
       document.getElementById('burnInput').value = burn;
 
       let eaten = 0, protein = 0, carbs = 0, fat = 0, fiber = 0, sodium = 0, calcium = 0, iron = 0, vitC = 0;
-      for (const m of dayLog.meals) {
+      for (const m of cLog.meals) {
         eaten += m.calories || 0;
         protein += m.protein || 0;
         carbs += m.carbs || 0;
@@ -740,11 +817,11 @@
       const summaryBox = document.getElementById('summaryBox');
       if (diff >= 0) {
         summaryBox.classList.remove('over');
-        document.getElementById('summaryTitle').textContent = '今日還可攝取（熱量赤字）';
+        document.getElementById('summaryTitle').textContent = '本輪還可攝取（熱量赤字）';
         document.getElementById('remainingKcal').textContent = `${diff} kcal`;
       } else {
         summaryBox.classList.add('over');
-        document.getElementById('summaryTitle').textContent = '今日已超標（熱量過多）';
+        document.getElementById('summaryTitle').textContent = '本輪已超標（熱量過多）';
         document.getElementById('remainingKcal').textContent = `${Math.abs(diff)} kcal`;
       }
 
@@ -756,18 +833,17 @@
         <span>脂肪: <b>${fat}g</b></span>
       `;
 
-      // 飲水渲染
       const waterGoal = Math.round((Number(settings.weight) || 65) * 30);
-      const water = dayLog.water || 0;
+      const water = cLog.water || 0;
       const pct = Math.min(100, Math.round((water / waterGoal) * 100));
       document.getElementById('waterText').textContent = `${water} / ${waterGoal} ml`;
       document.getElementById('waterPct').textContent = `${pct}%`;
       document.getElementById('waterBarFill').style.width = `${pct}%`;
 
-      // 近 7 天走勢渲染
+      // 近 7 天走勢（依正常日曆往前推 6 天，並同時吃得到 _19 與一般日期紀錄）
       const chartEl = document.getElementById('chart7d');
       chartEl.innerHTML = '';
-      const [ty, tm, td] = todayStr.split('-').map(Number);
+      const [ty, tm, td] = realTodayStr.split('-').map(Number);
       const baseDateObj = new Date(ty, tm - 1, td);
       let recordedSum = 0, recordedDays = 0;
       const daysData = [];
@@ -776,29 +852,33 @@
         const d = new Date(baseDateObj);
         d.setDate(d.getDate() - i);
         const ymd = formatDateYMD(d);
-        const dLog = logs[ymd] || { burn: 0, meals: [] };
-        const dEaten = (dLog.meals || []).reduce((acc, cur) => acc + (cur.calories || 0), 0);
-        const dQuota = baseTarget + (Number(dLog.burn) || 0);
+        const shiftKey = `${ymd}_19`;
+        const entry = logs[shiftKey] || logs[ymd] || { burn: 0, meals: [] };
+        const dEaten = sumMealsCalories(entry);
+        const dQuota = baseTarget + (Number(entry.burn) || 0);
         if (dEaten > 0) { recordedSum += dEaten; recordedDays++; }
-        daysData.push({ ymd, label: `${d.getMonth() + 1}/${d.getDate()}`, eaten: dEaten, quota: dQuota });
+        daysData.push({ ymd, shiftKey, label: `${d.getMonth() + 1}/${d.getDate()}`, eaten: dEaten, quota: dQuota });
       }
 
       const maxVal = Math.max(baseTarget, ...daysData.map(x => x.eaten), 1);
       for (const item of daysData) {
         const col = document.createElement('div');
-        col.className = 'bar-col' + (item.eaten > item.quota ? ' over' : '') + (item.ymd === selectedDateStr ? ' active' : '');
+        col.className = 'bar-col' + (item.eaten > item.quota ? ' over' : '') + (item.ymd === selectedCalendarDateStr ? ' active' : '');
         const heightPct = item.eaten > 0 ? Math.max(8, Math.round((item.eaten / maxVal) * 75)) : 4;
         col.innerHTML = `
           <div class="bar-val">${item.eaten > 0 ? item.eaten : '-'}</div>
           <div class="bar-fill" style="height:${heightPct}px;"></div>
           <div class="bar-date">${item.label}</div>
         `;
-        col.onclick = () => { selectedDateStr = item.ymd; renderAll(); };
+        col.onclick = () => {
+          selectedCalendarDateStr = item.ymd;
+          selectedCycleKey = (Number(settings.resetHour) === 19 && logs[item.shiftKey]) ? item.shiftKey : (logs[item.ymd] ? item.ymd : getCycleKeyForDate(item.ymd));
+          renderAll();
+        };
         chartEl.appendChild(col);
       }
       document.getElementById('avg7dLabel').textContent = recordedDays > 0 ? `有紀錄日均 ${Math.round(recordedSum / recordedDays)} kcal` : '';
 
-      // 微量元素盤點
       const w = Number(settings.weight) || 65;
       const isFemale = settings.gender === 'female';
       const targets = [
@@ -824,12 +904,11 @@
         return `<div class="nutrient-item"><span><b>${t.name}</b> · ${t.val} / ${t.target} ${t.unit}</span>${badgeHtml}</div>`;
       }).join('');
 
-      // 當日飲食明細
       const mealListEl = document.getElementById('mealList');
-      if (dayLog.meals.length === 0) {
-        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這天還沒有飲食紀錄</div>`;
+      if (cLog.meals.length === 0) {
+        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>`;
       } else {
-        mealListEl.innerHTML = dayLog.meals.map(m => `
+        mealListEl.innerHTML = cLog.meals.map(m => `
           <div class="meal-item">
             <div class="meal-top">
               <div><span class="meal-tag">${m.mealType}</span><b>${m.name}</b></div>
