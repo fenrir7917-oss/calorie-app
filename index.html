@@ -605,27 +605,11 @@
     function safeParseAiJson(rawText) {
       let cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
       const firstBrace = cleaned.indexOf('{');
-      if (firstBrace !== -1) cleaned = cleaned.slice(firstBrace);
-
-      try {
-        return JSON.parse(cleaned);
-      } catch (e1) {
-        const lastBrace = cleaned.lastIndexOf('}');
-        if (lastBrace !== -1) {
-          try {
-            return JSON.parse(cleaned.slice(0, lastBrace + 1));
-          } catch (e2) {}
-        }
-        let repaired = cleaned;
-        const quoteCount = (repaired.match(/"/g) || []).length;
-        if (quoteCount % 2 !== 0) repaired += '"';
-        const openBraces = (repaired.match(/{/g) || []).length;
-        const closeBraces = (repaired.match(/}/g) || []).length;
-        if (openBraces > closeBraces) {
-          repaired += '}'.repeat(openBraces - closeBraces);
-        }
-        return JSON.parse(repaired);
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
       }
+      return JSON.parse(cleaned);
     }
 
     document.getElementById('analyzeBtn').addEventListener('click', async () => {
@@ -649,10 +633,10 @@
 
       const promptText = `你是一位專業台灣營養師。請分析使用者提供的食物照片與文字說明，估算實際攝取的總熱量與營養素。
 補充說明：${desc || '無'}
-請「只回傳」一個純 JSON 物件（不要任何 Markdown 標記或額外解釋文字），欄位如下（數值皆為純數字，不含單位）：
+請直接回傳 JSON 物件，所有數值欄位必填（不可為空或省略）：
 {
-  "name": "簡短餐點名稱（15字內）",
-  "description": "簡短份量與營養估算說明（45字內，避免過長導致截斷）",
+  "name": "簡短餐點名稱（12字內）",
+  "description": "簡短份量說明（30字內）",
   "calories": 0,
   "protein": 0,
   "carbs": 0,
@@ -688,7 +672,12 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts }],
-              generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+              generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 2048,
+                responseMimeType: 'application/json',
+                thinkingConfig: { thinkingBudget: 0 }
+              }
             })
           });
 
@@ -698,10 +687,15 @@
             continue;
           }
           const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          parsedResult = safeParseAiJson(rawText);
-          if (parsedResult && typeof parsedResult.calories !== 'undefined') break;
+          const parsed = safeParseAiJson(rawText);
+          if (parsed && typeof parsed.calories === 'number') {
+            parsedResult = parsed;
+            break;
+          } else {
+            lastErr = 'AI 回傳格式不完整，請重試一次';
+          }
         } catch (err) {
-          lastErr = err.message || '解析異常';
+          lastErr = 'AI 回傳內容被截斷或解析失敗，請再按一次重試';
         }
       }
 
