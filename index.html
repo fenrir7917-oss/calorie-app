@@ -23,6 +23,9 @@
       --ok-bg: #ecfdf5;
       --blue: #0ea5e9;
       --blue-bg: #f0f9ff;
+      --roast-bg: #fef3c7;
+      --roast-text: #92400e;
+      --roast-border: #f59e0b;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -35,6 +38,9 @@
         --warn-bg: #45270a;
         --ok-bg: #064e3b;
         --blue-bg: #0c4a6e;
+        --roast-bg: #3b3014;
+        --roast-text: #fde68a;
+        --roast-border: #b45309;
       }
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -82,14 +88,30 @@
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
     .badge-over { background: var(--danger-bg); color: var(--danger); }
     .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-    .meal-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
-    .meal-item:last-child { border-bottom: none; }
-    .meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.75rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-right: 6px; }
-    .meal-kcal { font-weight: 800; color: var(--primary); white-space: nowrap; }
-    .meal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
-    .meal-desc { font-size: 0.82rem; color: var(--subtext); margin: 4px 0; }
-    .meal-nutrients { font-size: 0.8rem; color: var(--text); opacity: 0.85; }
+
+    /* 飲食明細卡片樣式（含毒舌吐槽橫幅與左側拼貼照片） */
+    .meal-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .meal-card:last-child { margin-bottom: 0; }
+    .meal-roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+    .meal-body { display: flex; align-items: stretch; }
+    .meal-photos { width: 108px; min-height: 108px; flex-shrink: 0; display: grid; gap: 2px; background: var(--border); border-right: 1px solid var(--border); }
+    .meal-photos.count-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .meal-photos.count-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    .meal-photos.count-3, .meal-photos.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .meal-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .meal-info { flex: 1; padding: 10px 12px; min-width: 0; }
+    .meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .meal-title-wrap { font-size: 0.95rem; line-height: 1.35; word-break: break-word; }
+    .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-right: 5px; display: inline-block; }
+    .meal-time { font-size: 0.75rem; color: var(--subtext); white-space: nowrap; }
+    .meal-kcal-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; }
+    .meal-kcal { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .meal-kcal.high { color: var(--danger); }
+    .meal-actions { display: flex; gap: 8px; }
+    .meal-macro-pills { display: flex; gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 4px; flex-wrap: wrap; }
+    .meal-desc { font-size: 0.78rem; color: var(--subtext); margin: 3px 0; }
+    .meal-nutrients { font-size: 0.74rem; color: var(--subtext); }
+
     .hidden { display: none !important; }
     .status-msg { text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--warn); margin-top: 10px; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; overflow-y: auto; }
@@ -302,6 +324,9 @@
       <label>餐點名稱</label>
       <input type="text" id="editName" />
 
+      <label>毒舌吐槽評語</label>
+      <input type="text" id="editRoast" placeholder="例：這餐熱量直接原地起飛..." />
+
       <label>份量 / 估算說明</label>
       <input type="text" id="editDescription" />
 
@@ -384,6 +409,7 @@
     let selectedCalendarDateStr = getRealTodayStr();
     let selectedCycleKey = getCurrentCycleKey();
     let selectedImagesBase64 = [];
+    let selectedThumbnailsBase64 = [];
 
     function loadSettings() {
       try {
@@ -426,9 +452,12 @@
           water: Number(v.water ?? v.waterMl ?? 0) || 0,
           meals: meals.map((m, idx) => ({
             id: m.id || (Date.now() + idx),
+            time: m.time || '',
             mealType: m.mealType || m.type || '餐點',
             name: m.name || m.title || '未命名餐點',
+            roast: m.roast || '',
             description: m.description || m.desc || '',
+            images: Array.isArray(m.images) ? m.images : [],
             calories: Math.round(Number(m.calories ?? m.kcal ?? 0) || 0),
             protein: Math.round(Number(m.protein ?? 0) || 0),
             carbs: Math.round(Number(m.carbs ?? 0) || 0),
@@ -445,7 +474,25 @@
     }
 
     function saveLogsToStorage() {
-      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+      try {
+        localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+      } catch (e) {
+        // 若長期累積太多照片導致 localStorage 滿了，自動清掉最舊週期的縮圖並重試儲存
+        const keys = Object.keys(logs).sort();
+        for (const k of keys) {
+          if (logs[k]?.meals) {
+            for (const m of logs[k].meals) {
+              if (m.images && m.images.length > 0) {
+                m.images = [];
+              }
+            }
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+            return;
+          } catch (e2) {}
+        }
+      }
     }
 
     function formatDateYMD(d) {
@@ -453,6 +500,15 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      const h = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const period = h < 12 ? '上午' : '午後';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${min} ${period}`;
     }
 
     function formatDateDisplay(ymd) {
@@ -519,7 +575,6 @@
       document.getElementById('alertModal').classList.add('hidden');
     });
 
-    // 重新編輯食物紀錄功能
     window.openEditMeal = function(id) {
       const cLog = getCycleLog(selectedCycleKey);
       const meal = cLog.meals.find(m => String(m.id) === String(id));
@@ -528,6 +583,7 @@
       document.getElementById('editMealId').value = String(meal.id);
       document.getElementById('editMealType').value = meal.mealType || '早餐';
       document.getElementById('editName').value = meal.name || '';
+      document.getElementById('editRoast').value = meal.roast || '';
       document.getElementById('editDescription').value = meal.description || '';
       document.getElementById('editCalories').value = meal.calories ?? 0;
       document.getElementById('editProtein').value = meal.protein ?? 0;
@@ -557,6 +613,7 @@
         ...cLog.meals[idx],
         mealType: document.getElementById('editMealType').value,
         name: nameVal || '未命名餐點',
+        roast: document.getElementById('editRoast').value.trim(),
         description: document.getElementById('editDescription').value.trim(),
         calories: Math.max(0, Math.round(Number(document.getElementById('editCalories').value) || 0)),
         protein: Math.max(0, Math.round(Number(document.getElementById('editProtein').value) || 0)),
@@ -715,6 +772,7 @@
     photoInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []).slice(0, 6);
       selectedImagesBase64 = [];
+      selectedThumbnailsBase64 = [];
       const grid = document.getElementById('previewGrid');
       const promptEl = document.getElementById('uploadPrompt');
       grid.innerHTML = '';
@@ -729,10 +787,17 @@
       grid.classList.remove('hidden');
 
       for (const file of files) {
-        const compressed = await compressImageToBase64(file, 800, 0.7);
-        selectedImagesBase64.push(compressed);
+        const compressedForAi = await compressImageToBase64(file, 800, 0.7);
+        selectedImagesBase64.push(compressedForAi);
+
+        // 最多保留前 4 張縮圖在明細左側展示，壓縮至 240px 避免撐爆本機儲存空間
+        if (selectedThumbnailsBase64.length < 4) {
+          const thumb = await compressImageToBase64(file, 240, 0.65);
+          selectedThumbnailsBase64.push(thumb);
+        }
+
         const img = document.createElement('img');
-        img.src = compressed;
+        img.src = compressedForAi;
         grid.appendChild(img);
       }
 
@@ -747,6 +812,13 @@
         cleaned = cleaned.slice(firstBrace, lastBrace + 1);
       }
       return JSON.parse(cleaned);
+    }
+
+    function getFallbackRoast(kcal) {
+      if (kcal >= 1200) return '夭壽，這餐熱量直接原地起飛，是打算把這輩子的扣打一次用完嗎？';
+      if (kcal >= 800) return '這份量是在幫冬天存脂肪嗎？下一餐建議乖乖喝水配青菜贖罪。';
+      if (kcal <= 250) return '吃這麼仙是在修道嗎？小心餓到半夜忍不住直接點炸雞消夜。';
+      return '中規中矩的一餐，勉強放過你，但飲料跟醬料別偷偷加戲。';
     }
 
     document.getElementById('analyzeBtn').addEventListener('click', async () => {
@@ -768,12 +840,13 @@
       btn.disabled = true;
       statusMsg.classList.remove('hidden');
 
-      const promptText = `你是一位專業台灣營養師。請分析使用者提供的食物照片與文字說明，估算實際攝取的總熱量與營養素。
+      const promptText = `你是一位嘴巴超嗆、幽默毒舌但計算精準的台灣營養師。請分析使用者提供的食物照片與文字說明，估算實際攝取的總熱量與營養素，並用台灣口語（例如：夭壽、原地起飛、熱量炸彈、是在修仙嗎、罪惡感爆表）寫一句超嗆毒舌吐槽。
 補充說明：${desc || '無'}
-請直接回傳 JSON 物件，所有數值欄位必填（不可為空或省略）：
+請直接回傳 JSON 物件，所有欄位必填（不可為空或省略）：
 {
   "name": "簡短餐點名稱（12字內）",
-  "description": "簡短份量說明（30字內）",
+  "roast": "一句超嗆、好笑不重複的台灣口語毒舌吐槽（28字內，針對這餐熱量/油脂/糖分或份量開酸）",
+  "description": "簡短份量說明（28字內）",
   "calories": 0,
   "protein": 0,
   "carbs": 0,
@@ -810,7 +883,7 @@
             body: JSON.stringify({
               contents: [{ parts }],
               generationConfig: {
-                temperature: 0.2,
+                temperature: 0.5,
                 maxOutputTokens: 2048,
                 responseMimeType: 'application/json',
                 thinkingConfig: { thinkingBudget: 0 }
@@ -844,13 +917,17 @@
         return;
       }
 
+      const kcalVal = Math.round(Number(parsedResult.calories) || 0);
       const cLog = getCycleLog(selectedCycleKey);
       cLog.meals.push({
         id: Date.now(),
+        time: formatTimeNow(),
         mealType: document.getElementById('mealTypeInput').value,
         name: parsedResult.name || desc || '未命名餐點',
+        roast: (parsedResult.roast || '').trim() || getFallbackRoast(kcalVal),
         description: parsedResult.description || '',
-        calories: Math.round(Number(parsedResult.calories) || 0),
+        images: [...selectedThumbnailsBase64],
+        calories: kcalVal,
         protein: Math.round(Number(parsedResult.protein) || 0),
         carbs: Math.round(Number(parsedResult.carbs) || 0),
         fat: Math.round(Number(parsedResult.fat) || 0),
@@ -864,6 +941,7 @@
       saveLogsToStorage();
       document.getElementById('foodDescInput').value = '';
       selectedImagesBase64 = [];
+      selectedThumbnailsBase64 = [];
       photoInput.value = '';
       document.getElementById('previewGrid').innerHTML = '';
       document.getElementById('previewGrid').classList.add('hidden');
@@ -885,7 +963,16 @@
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
-      const payload = { version: 2, exportedAt: new Date().toISOString(), settings, logs };
+      // 匯出純文字 JSON 備份（排除圖片 Base64 避免檔案過大）
+      const cleanLogs = {};
+      for (const [k, v] of Object.entries(logs)) {
+        cleanLogs[k] = {
+          burn: v.burn || 0,
+          water: v.water || 0,
+          meals: (v.meals || []).map(({ images, ...rest }) => rest)
+        };
+      }
+      const payload = { version: 2, exportedAt: new Date().toISOString(), settings, logs: cleanLogs };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -937,6 +1024,14 @@
     function sumMealsCalories(entry) {
       if (!entry || !Array.isArray(entry.meals)) return 0;
       return entry.meals.reduce((acc, cur) => acc + (cur.calories || 0), 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function renderAll() {
@@ -1061,42 +1156,3 @@
         } else {
           if (t.val <= t.target) badgeHtml = `<span class="badge badge-ok">未超標</span>`;
           else badgeHtml = `<span class="badge badge-over">已超標 (+${Math.round(t.val - t.target)}${t.unit})</span>`;
-        }
-        return `<div class="nutrient-item"><span><b>${t.name}</b> · ${t.val} / ${t.target} ${t.unit}</span>${badgeHtml}</div>`;
-      }).join('');
-
-      const mealListEl = document.getElementById('mealList');
-      if (cLog.meals.length === 0) {
-        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>`;
-      } else {
-        mealListEl.innerHTML = cLog.meals.map(m => `
-          <div class="meal-item">
-            <div class="meal-top">
-              <div><span class="meal-tag">${m.mealType}</span><b>${m.name}</b></div>
-              <div style="text-align:right;">
-                <div class="meal-kcal">${m.calories} kcal</div>
-                <div class="meal-actions">
-                  <button class="link-btn" style="font-size:0.8rem; padding:2px 0;" onclick="openEditMeal('${m.id}')">編輯</button>
-                  <button class="link-btn" style="color:var(--danger); font-size:0.8rem; padding:2px 0;" onclick="deleteMeal('${m.id}')">刪除</button>
-                </div>
-              </div>
-            </div>
-            ${m.description ? `<div class="meal-desc">${m.description}</div>` : ''}
-            <div class="meal-nutrients">
-              蛋白 ${m.protein}g · 碳水 ${m.carbs}g · 脂肪 ${m.fat}g<br/>
-              纖維 ${m.fiber}g · 鈉 ${m.sodium}mg · 鈣 ${m.calcium}mg · 鐵 ${m.iron}mg · 維C ${m.vitaminC}mg
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    handleUrlBurnParam();
-    if (!settings.apiKey) {
-      fillSettingsForm();
-      settingsPanel.classList.remove('hidden');
-    }
-    renderAll();
-  </script>
-</body>
-</html>
