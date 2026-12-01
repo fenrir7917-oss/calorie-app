@@ -298,7 +298,9 @@
     let settings = loadSettings();
     let logs = loadLogs();
 
+    // 畫面顯示的日曆日期一律照正常今天起算
     let selectedCalendarDateStr = getRealTodayStr();
+    // 實際用來計算/存取熱量、飲水、運動的「計費輪次鍵值」
     let selectedCycleKey = getCurrentCycleKey();
     let selectedImagesBase64 = [];
 
@@ -323,55 +325,43 @@
       localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
     }
 
-    function pickMealsArray(v) {
-      if (!v || typeof v !== 'object') return [];
-      for (const key of ['meals', 'items', 'records', 'foods', 'entries', 'list']) {
-        if (Array.isArray(v[key])) return v[key];
-      }
-      return [];
-    }
-
-    function normalizeLogsMap(rawObj) {
-      if (!rawObj || typeof rawObj !== 'object') return {};
-      const source =
-        (rawObj.logs && typeof rawObj.logs === 'object' && rawObj.logs) ||
-        (rawObj.dailyLogs && typeof rawObj.dailyLogs === 'object' && rawObj.dailyLogs) ||
-        (rawObj.data && typeof rawObj.data === 'object' && rawObj.data) ||
-        rawObj;
-
-      const result = {};
-      for (const [k, v] of Object.entries(source)) {
-        if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
-        const meals = pickMealsArray(v);
-        result[k] = {
-          burn: Number(v.burn ?? v.exercise ?? v.activeCalories ?? 0) || 0,
-          water: Number(v.water ?? v.waterMl ?? v.hydration ?? 0) || 0,
-          meals: meals.map((m, idx) => ({
-            id: m.id || (Date.now() + idx + Math.random()),
-            mealType: m.mealType || m.type || m.category || '餐點',
-            name: m.name || m.title || m.foodName || '未命名餐點',
-            description: m.description || m.desc || m.note || '',
-            calories: Math.round(Number(m.calories ?? m.kcal ?? m.energy ?? 0) || 0),
-            protein: Math.round(Number(m.protein ?? 0) || 0),
-            carbs: Math.round(Number(m.carbs ?? m.carbohydrate ?? 0) || 0),
-            fat: Math.round(Number(m.fat ?? 0) || 0),
-            fiber: Math.round(Number(m.fiber ?? m.dietaryFiber ?? 0) || 0),
-            sodium: Math.round(Number(m.sodium ?? 0) || 0),
-            calcium: Math.round(Number(m.calcium ?? 0) || 0),
-            iron: Number((Number(m.iron ?? 0) || 0).toFixed(1)),
-            vitaminC: Math.round(Number(m.vitaminC ?? m.vitC ?? m.vitamin_c ?? 0) || 0)
-          }))
-        };
-      }
-      return result;
-    }
-
     function loadLogs() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_LOGS);
         if (raw) return normalizeLogsMap(JSON.parse(raw));
       } catch (e) {}
       return {};
+    }
+
+    // 相容舊版/不同結構的紀錄格式，確保每筆都有 burn / water / meals
+    function normalizeLogsMap(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return {};
+      const source = rawObj.logs && typeof rawObj.logs === 'object' ? rawObj.logs : rawObj;
+      const result = {};
+      for (const [k, v] of Object.entries(source)) {
+        if (!v || typeof v !== 'object') continue;
+        const meals = Array.isArray(v.meals) ? v.meals : (Array.isArray(v.items) ? v.items : []);
+        result[k] = {
+          burn: Number(v.burn ?? v.exercise ?? 0) || 0,
+          water: Number(v.water ?? v.waterMl ?? 0) || 0,
+          meals: meals.map((m, idx) => ({
+            id: m.id || (Date.now() + idx),
+            mealType: m.mealType || m.type || '餐點',
+            name: m.name || m.title || '未命名餐點',
+            description: m.description || m.desc || '',
+            calories: Math.round(Number(m.calories ?? m.kcal ?? 0) || 0),
+            protein: Math.round(Number(m.protein ?? 0) || 0),
+            carbs: Math.round(Number(m.carbs ?? 0) || 0),
+            fat: Math.round(Number(m.fat ?? 0) || 0),
+            fiber: Math.round(Number(m.fiber ?? 0) || 0),
+            sodium: Math.round(Number(m.sodium ?? 0) || 0),
+            calcium: Math.round(Number(m.calcium ?? 0) || 0),
+            iron: Number((Number(m.iron ?? 0) || 0).toFixed(1)),
+            vitaminC: Math.round(Number(m.vitaminC ?? m.vitC ?? 0) || 0)
+          }))
+        };
+      }
+      return result;
     }
 
     function saveLogsToStorage() {
@@ -390,10 +380,16 @@
       return `${y}年${Number(m)}月${Number(d)}日`;
     }
 
+    // 正常日曆今日（不受 19:00 影響）
     function getRealTodayStr() {
       return formatDateYMD(new Date());
     }
 
+    // 依重算小時取得「目前正在進行的熱量輪次鍵值」
+    // 若 resetHour = 19：
+    // - 現在 14:30（< 19）→ 仍在 2026-11-30 19:00 開始的那一輪（key: "2026-11-30_19"）
+    // - 現在 19:05（>= 19）→ 進入 2026-12-01 19:00 開始的新一輪（key: "2026-12-01_19"）
+    // 若 resetHour = 0 → 直接用當天日期（key: "2026-12-01"）
     function getCurrentCycleKey() {
       const hour = Number(settings.resetHour) || 0;
       const now = new Date();
@@ -407,22 +403,18 @@
       return formatDateYMD(now);
     }
 
+    // 取得目前檢視日期對應的資料（若當輪尚無資料，且是 19:00 重算模式、現在還沒到 19:00，也會自動帶入當天一般日期已有的舊紀錄方便檢視）
     function getCycleLog(cycleKey) {
       if (!logs[cycleKey]) {
         const realToday = getRealTodayStr();
-        const candidateKeys = cycleKey.endsWith('_19') ? [realToday] : [];
-        for (const ck of candidateKeys) {
-          if (logs[ck] && ((logs[ck].meals && logs[ck].meals.length > 0) || logs[ck].burn || logs[ck].water)) {
-            logs[cycleKey] = {
-              burn: logs[ck].burn || 0,
-              water: logs[ck].water || 0,
-              meals: [...(logs[ck].meals || [])]
-            };
-            saveLogsToStorage();
-            break;
-          }
-        }
-        if (!logs[cycleKey]) {
+        if (cycleKey.endsWith('_19') && logs[realToday] && (logs[realToday].meals?.length || logs[realToday].burn || logs[realToday].water)) {
+          logs[cycleKey] = {
+            burn: logs[realToday].burn || 0,
+            water: logs[realToday].water || 0,
+            meals: [...(logs[realToday].meals || [])]
+          };
+          saveLogsToStorage();
+        } else {
           logs[cycleKey] = { burn: 0, water: 0, meals: [] };
         }
       }
@@ -758,34 +750,189 @@
               settings.resetHour = Number(data.settings.dayStartHour) || 0;
             }
           }
-          const importedLogs = normalizeLogsMap(data);
-          let importedMealCount = 0;
-          for (const [k, v] of Object.entries(importedLogs)) {
-            importedMealCount += (v.meals || []).length;
-            logs[k] = {
-              burn: v.burn || logs[k]?.burn || 0,
-              water: v.water || logs[k]?.water || 0,
-              meals: [...(v.meals || [])]
-            };
+          const importedLogs = normalizeLogsMap(data.logs || data);
+          if (Object.keys(importedLogs).length > 0) {
+            logs = { ...logs, ...importedLogs };
           }
-
-          // 若目前檢視的輪次是 19:00 模式且尚無資料，但今天日曆有匯入資料，直接接過來顯示
-          const realToday = getRealTodayStr();
-          const curKey = getCurrentCycleKey();
-          if (curKey.endsWith('_19') && (!logs[curKey] || !logs[curKey].meals?.length) && logs[realToday]?.meals?.length) {
-            logs[curKey] = {
-              burn: logs[realToday].burn || 0,
-              water: logs[realToday].water || 0,
-              meals: [...logs[realToday].meals]
-            };
-          }
-
           saveSettingsToStorage();
           saveLogsToStorage();
-          selectedCalendarDateStr = realToday;
-          selectedCycleKey = curKey;
+          selectedCalendarDateStr = getRealTodayStr();
+          selectedCycleKey = getCurrentCycleKey();
           fillSettingsForm();
           renderAll();
-          showAlert(`匯入完成！共辨識出 ${Object.keys(importedLogs).length} 天紀錄、${importedMealCount} 筆餐點。`);
+          showAlert('備份檔匯入還原成功！');
         } catch (err) {
-          showAlert('匯
+          showAlert('匯入失敗：JSON 檔案格式不正確');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function getCycleKeyForDate(ymd) {
+      return Number(settings.resetHour) === 19 ? `${ymd}_19` : ymd;
+    }
+
+    function sumMealsCalories(entry) {
+      if (!entry || !Array.isArray(entry.meals)) return 0;
+      return entry.meals.reduce((acc, cur) => acc + (cur.calories || 0), 0);
+    }
+
+    function renderAll() {
+      const realTodayStr = getRealTodayStr();
+      const currentCycleKey = getCurrentCycleKey();
+      if (!selectedCycleKey) selectedCycleKey = currentCycleKey;
+
+      const cLog = getCycleLog(selectedCycleKey);
+      const baseTarget = calculateBaseTarget();
+      const burn = Number(cLog.burn) || 0;
+      const totalQuota = baseTarget + burn;
+
+      const shiftBadge = document.getElementById('shiftBadge');
+      if (Number(settings.resetHour) === 19) {
+        shiftBadge.classList.remove('hidden');
+      } else {
+        shiftBadge.classList.add('hidden');
+      }
+
+      document.getElementById('currentDateLabel').textContent = formatDateDisplay(selectedCalendarDateStr);
+      document.getElementById('backTodayBtn').style.display =
+        (selectedCalendarDateStr !== realTodayStr || selectedCycleKey !== currentCycleKey) ? 'inline-block' : 'none';
+      document.getElementById('baseTargetDisplay').value = baseTarget;
+      document.getElementById('burnInput').value = burn;
+
+      let eaten = 0, protein = 0, carbs = 0, fat = 0, fiber = 0, sodium = 0, calcium = 0, iron = 0, vitC = 0;
+      for (const m of cLog.meals) {
+        eaten += m.calories || 0;
+        protein += m.protein || 0;
+        carbs += m.carbs || 0;
+        fat += m.fat || 0;
+        fiber += m.fiber || 0;
+        sodium += m.sodium || 0;
+        calcium += m.calcium || 0;
+        iron += m.iron || 0;
+        vitC += m.vitaminC || 0;
+      }
+
+      const diff = totalQuota - eaten;
+      const summaryBox = document.getElementById('summaryBox');
+      if (diff >= 0) {
+        summaryBox.classList.remove('over');
+        document.getElementById('summaryTitle').textContent = '本輪還可攝取（熱量赤字）';
+        document.getElementById('remainingKcal').textContent = `${diff} kcal`;
+      } else {
+        summaryBox.classList.add('over');
+        document.getElementById('summaryTitle').textContent = '本輪已超標（熱量過多）';
+        document.getElementById('remainingKcal').textContent = `${Math.abs(diff)} kcal`;
+      }
+
+      document.getElementById('formulaText').textContent = `總額度 ${totalQuota}（目標 ${baseTarget} + 運動 ${burn}）－ 已吃 ${eaten}`;
+      document.getElementById('macroSummaryRow').innerHTML = `
+        <span>已吃: <b>${eaten} kcal</b></span>
+        <span>蛋白: <b>${protein}g</b></span>
+        <span>碳水: <b>${carbs}g</b></span>
+        <span>脂肪: <b>${fat}g</b></span>
+      `;
+
+      const waterGoal = Math.round((Number(settings.weight) || 65) * 30);
+      const water = cLog.water || 0;
+      const pct = Math.min(100, Math.round((water / waterGoal) * 100));
+      document.getElementById('waterText').textContent = `${water} / ${waterGoal} ml`;
+      document.getElementById('waterPct').textContent = `${pct}%`;
+      document.getElementById('waterBarFill').style.width = `${pct}%`;
+
+      // 近 7 天走勢（依正常日曆往前推 6 天，並同時吃得到 _19 與一般日期紀錄）
+      const chartEl = document.getElementById('chart7d');
+      chartEl.innerHTML = '';
+      const [ty, tm, td] = realTodayStr.split('-').map(Number);
+      const baseDateObj = new Date(ty, tm - 1, td);
+      let recordedSum = 0, recordedDays = 0;
+      const daysData = [];
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(baseDateObj);
+        d.setDate(d.getDate() - i);
+        const ymd = formatDateYMD(d);
+        const shiftKey = `${ymd}_19`;
+        const entry = logs[shiftKey] || logs[ymd] || { burn: 0, meals: [] };
+        const dEaten = sumMealsCalories(entry);
+        const dQuota = baseTarget + (Number(entry.burn) || 0);
+        if (dEaten > 0) { recordedSum += dEaten; recordedDays++; }
+        daysData.push({ ymd, shiftKey, label: `${d.getMonth() + 1}/${d.getDate()}`, eaten: dEaten, quota: dQuota });
+      }
+
+      const maxVal = Math.max(baseTarget, ...daysData.map(x => x.eaten), 1);
+      for (const item of daysData) {
+        const col = document.createElement('div');
+        col.className = 'bar-col' + (item.eaten > item.quota ? ' over' : '') + (item.ymd === selectedCalendarDateStr ? ' active' : '');
+        const heightPct = item.eaten > 0 ? Math.max(8, Math.round((item.eaten / maxVal) * 75)) : 4;
+        col.innerHTML = `
+          <div class="bar-val">${item.eaten > 0 ? item.eaten : '-'}</div>
+          <div class="bar-fill" style="height:${heightPct}px;"></div>
+          <div class="bar-date">${item.label}</div>
+        `;
+        col.onclick = () => {
+          selectedCalendarDateStr = item.ymd;
+          selectedCycleKey = (Number(settings.resetHour) === 19 && logs[item.shiftKey]) ? item.shiftKey : (logs[item.ymd] ? item.ymd : getCycleKeyForDate(item.ymd));
+          renderAll();
+        };
+        chartEl.appendChild(col);
+      }
+      document.getElementById('avg7dLabel').textContent = recordedDays > 0 ? `有紀錄日均 ${Math.round(recordedSum / recordedDays)} kcal` : '';
+
+      const w = Number(settings.weight) || 65;
+      const isFemale = settings.gender === 'female';
+      const targets = [
+        { name: '蛋白質', val: protein, target: Math.round(w * 1.6), unit: 'g', type: 'min' },
+        { name: '碳水化合物', val: carbs, target: Math.round((baseTarget * 0.45) / 4), unit: 'g', type: 'max' },
+        { name: '脂肪', val: fat, target: Math.round((baseTarget * 0.28) / 9), unit: 'g', type: 'max' },
+        { name: '膳食纖維', val: fiber, target: 25, unit: 'g', type: 'min' },
+        { name: '鈉', val: sodium, target: 2400, unit: 'mg', type: 'max' },
+        { name: '鈣', val: calcium, target: 1000, unit: 'mg', type: 'min' },
+        { name: '鐵', val: Number(iron.toFixed(1)), target: isFemale ? 15 : 10, unit: 'mg', type: 'min' },
+        { name: '維生素 C', val: vitC, target: 100, unit: 'mg', type: 'min' }
+      ];
+
+      document.getElementById('nutrientChecklist').innerHTML = targets.map(t => {
+        let badgeHtml = '';
+        if (t.type === 'min') {
+          if (t.val >= t.target) badgeHtml = `<span class="badge badge-ok">已達標</span>`;
+          else badgeHtml = `<span class="badge badge-warn">不夠 (差${Math.round((t.target - t.val) * 10) / 10}${t.unit})</span>`;
+        } else {
+          if (t.val <= t.target) badgeHtml = `<span class="badge badge-ok">未超標</span>`;
+          else badgeHtml = `<span class="badge badge-over">已超標 (+${Math.round(t.val - t.target)}${t.unit})</span>`;
+        }
+        return `<div class="nutrient-item"><span><b>${t.name}</b> · ${t.val} / ${t.target} ${t.unit}</span>${badgeHtml}</div>`;
+      }).join('');
+
+      const mealListEl = document.getElementById('mealList');
+      if (cLog.meals.length === 0) {
+        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>`;
+      } else {
+        mealListEl.innerHTML = cLog.meals.map(m => `
+          <div class="meal-item">
+            <div class="meal-top">
+              <div><span class="meal-tag">${m.mealType}</span><b>${m.name}</b></div>
+              <div style="text-align:right;">
+                <div class="meal-kcal">${m.calories} kcal</div>
+                <button class="link-btn" style="color:var(--danger); font-size:0.8rem; padding:2px 0;" onclick="deleteMeal(${m.id})">刪除</button>
+              </div>
+            </div>
+            ${m.description ? `<div class="meal-desc">${m.description}</div>` : ''}
+            <div class="meal-nutrients">
+              蛋白 ${m.protein}g · 碳水 ${m.carbs}g · 脂肪 ${m.fat}g<br/>
+              纖維 ${m.fiber}g · 鈉 ${m.sodium}mg · 鈣 ${m.calcium}mg · 鐵 ${m.iron}mg · 維C ${m.vitaminC}mg
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    handleUrlBurnParam();
+    if (!settings.apiKey) {
+      fillSettingsForm();
+      settingsPanel.classList.remove('hidden');
+    }
+    renderAll();
+  </script>
+</body>
+</html>
