@@ -38,7 +38,7 @@
         --warn-bg: #45270a;
         --ok-bg: #064e3b;
         --blue-bg: #0c4a6e;
-        --roast-bg: #3b3014;
+        --roast-bg: #3b2f13;
         --roast-text: #fde68a;
         --roast-border: #b45309;
       }
@@ -89,36 +89,35 @@
     .badge-over { background: var(--danger-bg); color: var(--danger); }
     .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 
-    /* 飲食明細卡片樣式（含毒舌吐槽橫幅與左側拼貼照片） */
+    /* 餐點卡片樣式（含毒舌吐槽橫幅 + 左圖右文拼貼） */
     .meal-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
     .meal-card:last-child { margin-bottom: 0; }
-    .meal-roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+    .roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
     .meal-body { display: flex; align-items: stretch; }
-    .meal-photos { width: 108px; min-height: 108px; flex-shrink: 0; display: grid; gap: 2px; background: var(--border); border-right: 1px solid var(--border); }
-    .meal-photos.count-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
-    .meal-photos.count-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-    .meal-photos.count-3, .meal-photos.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-    .meal-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .meal-collage { width: 108px; min-height: 108px; flex-shrink: 0; display: grid; gap: 2px; background: var(--border); cursor: pointer; }
+    .meal-collage.c-1 { grid-template-columns: 1fr; }
+    .meal-collage.c-2 { grid-template-columns: 1fr 1fr; }
+    .meal-collage.c-3, .meal-collage.c-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .meal-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .meal-info { flex: 1; padding: 10px 12px; min-width: 0; }
-    .meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
-    .meal-title-wrap { font-size: 0.95rem; line-height: 1.35; word-break: break-word; }
-    .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-right: 5px; display: inline-block; }
-    .meal-time { font-size: 0.75rem; color: var(--subtext); white-space: nowrap; }
-    .meal-kcal-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; }
-    .meal-kcal { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
-    .meal-kcal.high { color: var(--danger); }
-    .meal-actions { display: flex; gap: 8px; }
-    .meal-macro-pills { display: flex; gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 4px; flex-wrap: wrap; }
-    .meal-desc { font-size: 0.78rem; color: var(--subtext); margin: 3px 0; }
-    .meal-nutrients { font-size: 0.74rem; color: var(--subtext); }
+    .meal-header-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .meal-time { font-size: 0.74rem; color: var(--subtext); }
+    .meal-name { font-size: 0.98rem; font-weight: 800; color: var(--text); margin: 2px 0; word-break: break-word; }
+    .meal-kcal-big { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin: 2px 0 4px; display: flex; align-items: center; gap: 4px; }
+    .meal-kcal-big.high { color: var(--danger); }
+    .meal-macros-line { font-size: 0.8rem; font-weight: 700; color: var(--text); opacity: 0.9; display: flex; flex-wrap: wrap; gap: 8px; }
+    .meal-desc { font-size: 0.78rem; color: var(--subtext); margin-top: 4px; }
+    .meal-micros { font-size: 0.74rem; color: var(--subtext); margin-top: 3px; }
+    .meal-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
 
     .hidden { display: none !important; }
     .status-msg { text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--warn); margin-top: 10px; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; overflow-y: auto; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; overflow-y: auto; }
     .modal-card { background: var(--card); border-radius: 16px; padding: 20px; max-width: 420px; width: 100%; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
     .modal-card input, .modal-card select { margin-bottom: 10px; padding: 8px 10px; font-size: 0.95rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
-    .link-btn { background: none; border: none; color: var(--blue); font-size: 0.95rem; font-weight: 700; cursor: pointer; padding: 6px 10px; }
+    .link-btn { background: none; border: none; color: var(--blue); font-size: 0.85rem; font-weight: 700; cursor: pointer; padding: 2px 4px; }
   </style>
 </head>
 <body>
@@ -138,11 +137,22 @@
       <label>Gemini API Key（必填，僅存於本機瀏覽器）</label>
       <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy 開頭的 API Key" />
 
-      <label>每日熱量重算時間點</label>
-      <select id="resetHourInput">
-        <option value="0">00:00 重算（一般作息）</option>
-        <option value="19">19:00 重算（大夜班：19:00 起重新算新一輪）</option>
-      </select>
+      <div class="grid-2">
+        <div>
+          <label>每日熱量重算時間點</label>
+          <select id="resetHourInput">
+            <option value="0">00:00 重算（一般作息）</option>
+            <option value="19">19:00 重算（大夜班）</option>
+          </select>
+        </div>
+        <div>
+          <label>AI 毒舌吐槽語氣</label>
+          <select id="roastModeInput">
+            <option value="on">開啟（嗆爆模式 🔥）</option>
+            <option value="off">關閉（只看純數據）</option>
+          </select>
+        </div>
+      </div>
 
       <div class="grid-2">
         <div>
@@ -324,8 +334,8 @@
       <label>餐點名稱</label>
       <input type="text" id="editName" />
 
-      <label>毒舌吐槽評語</label>
-      <input type="text" id="editRoast" placeholder="例：這餐熱量直接原地起飛..." />
+      <label>毒舌吐槽評語（選填）</label>
+      <input type="text" id="editRoast" />
 
       <label>份量 / 估算說明</label>
       <input type="text" id="editDescription" />
@@ -378,6 +388,16 @@
     </div>
   </div>
 
+  <!-- 照片放大檢視彈窗 -->
+  <div class="modal-overlay hidden" id="photoViewerModal" onclick="this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:440px; padding:12px;" onclick="event.stopPropagation()">
+      <div id="photoViewerGrid" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('photoViewerModal').classList.add('hidden')">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 提示彈窗 -->
   <div class="modal-overlay hidden" id="alertModal">
     <div class="modal-card">
@@ -395,6 +415,7 @@
     const DEFAULT_SETTINGS = {
       apiKey: '',
       resetHour: 19,
+      roastMode: 'on',
       gender: 'male',
       age: 30,
       height: 170,
@@ -452,7 +473,7 @@
           water: Number(v.water ?? v.waterMl ?? 0) || 0,
           meals: meals.map((m, idx) => ({
             id: m.id || (Date.now() + idx),
-            time: m.time || '',
+            timeStr: m.timeStr || '',
             mealType: m.mealType || m.type || '餐點',
             name: m.name || m.title || '未命名餐點',
             roast: m.roast || '',
@@ -477,20 +498,20 @@
       try {
         localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
       } catch (e) {
-        // 若長期累積太多照片導致 localStorage 滿了，自動清掉最舊週期的縮圖並重試儲存
+        // 若儲存空間滿了，自動移除最舊紀錄裡的圖片再重試，確保文字與熱量紀錄不遺失
         const keys = Object.keys(logs).sort();
         for (const k of keys) {
           if (logs[k]?.meals) {
             for (const m of logs[k].meals) {
               if (m.images && m.images.length > 0) {
                 m.images = [];
+                try {
+                  localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+                  return;
+                } catch (e2) {}
               }
             }
           }
-          try {
-            localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
-            return;
-          } catch (e2) {}
         }
       }
     }
@@ -502,18 +523,18 @@
       return `${y}-${m}-${day}`;
     }
 
-    function formatTimeNow() {
-      const d = new Date();
-      const h = d.getHours();
-      const min = String(d.getMinutes()).padStart(2, '0');
-      const period = h < 12 ? '上午' : '午後';
-      const h12 = h % 12 === 0 ? 12 : h % 12;
-      return `${h12}:${min} ${period}`;
-    }
-
     function formatDateDisplay(ymd) {
       const [y, m, d] = ymd.split('-');
       return `${y}年${Number(m)}月${Number(d)}日`;
+    }
+
+    function formatNowTime() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const period = h < 12 ? '上午' : '午後';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${m} ${period}`;
     }
 
     function getRealTodayStr() {
@@ -574,6 +595,15 @@
     document.getElementById('alertModalCloseBtn').addEventListener('click', () => {
       document.getElementById('alertModal').classList.add('hidden');
     });
+
+    window.viewMealPhotos = function(id) {
+      const cLog = getCycleLog(selectedCycleKey);
+      const meal = cLog.meals.find(m => String(m.id) === String(id));
+      if (!meal || !meal.images || meal.images.length === 0) return;
+      const grid = document.getElementById('photoViewerGrid');
+      grid.innerHTML = meal.images.map(src => `<img src="${src}" style="width:100%; border-radius:10px; object-fit:contain;" />`).join('');
+      document.getElementById('photoViewerModal').classList.remove('hidden');
+    };
 
     window.openEditMeal = function(id) {
       const cLog = getCycleLog(selectedCycleKey);
@@ -662,6 +692,7 @@
     function fillSettingsForm() {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
       document.getElementById('resetHourInput').value = String(settings.resetHour ?? 19);
+      document.getElementById('roastModeInput').value = settings.roastMode || 'on';
       document.getElementById('genderInput').value = settings.gender || 'male';
       document.getElementById('ageInput').value = settings.age || 30;
       document.getElementById('heightInput').value = settings.height || 170;
@@ -673,6 +704,7 @@
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       settings.apiKey = document.getElementById('apiKeyInput').value.trim();
       settings.resetHour = Number(document.getElementById('resetHourInput').value) || 0;
+      settings.roastMode = document.getElementById('roastModeInput').value || 'on';
       settings.gender = document.getElementById('genderInput').value;
       settings.age = Number(document.getElementById('ageInput').value) || 30;
       settings.height = Number(document.getElementById('heightInput').value) || 170;
@@ -713,28 +745,34 @@
       window.addWater(val);
     };
 
-    async function compressImageToBase64(file, maxDim = 800, quality = 0.7) {
+    // 同時產生「送 AI 用的 800px 圖」與「明細卡片儲存用的 280px 輕量縮圖」
+    async function compressImageDual(file) {
+      const resizeFromSource = (source, sw, sh, maxDim, quality) => {
+        let w = sw;
+        let h = sh;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(source, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', quality);
+      };
+
       try {
         if (typeof createImageBitmap === 'function') {
           const bitmap = await createImageBitmap(file);
-          let w = bitmap.width;
-          let h = bitmap.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(bitmap, 0, 0, w, h);
+          const apiImg = resizeFromSource(bitmap, bitmap.width, bitmap.height, 800, 0.7);
+          const thumbImg = resizeFromSource(bitmap, bitmap.width, bitmap.height, 280, 0.65);
           bitmap.close();
-          return canvas.toDataURL('image/jpeg', quality);
+          return { apiImg, thumbImg };
         }
       } catch (e) {}
 
@@ -743,22 +781,9 @@
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w >= h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            const apiImg = resizeFromSource(img, img.width, img.height, 800, 0.7);
+            const thumbImg = resizeFromSource(img, img.width, img.height, 280, 0.65);
+            resolve({ apiImg, thumbImg });
           };
           img.src = ev.target.result;
         };
@@ -787,17 +812,11 @@
       grid.classList.remove('hidden');
 
       for (const file of files) {
-        const compressedForAi = await compressImageToBase64(file, 800, 0.7);
-        selectedImagesBase64.push(compressedForAi);
-
-        // 最多保留前 4 張縮圖在明細左側展示，壓縮至 240px 避免撐爆本機儲存空間
-        if (selectedThumbnailsBase64.length < 4) {
-          const thumb = await compressImageToBase64(file, 240, 0.65);
-          selectedThumbnailsBase64.push(thumb);
-        }
-
+        const { apiImg, thumbImg } = await compressImageDual(file);
+        selectedImagesBase64.push(apiImg);
+        selectedThumbnailsBase64.push(thumbImg);
         const img = document.createElement('img');
-        img.src = compressedForAi;
+        img.src = thumbImg;
         grid.appendChild(img);
       }
 
@@ -812,13 +831,6 @@
         cleaned = cleaned.slice(firstBrace, lastBrace + 1);
       }
       return JSON.parse(cleaned);
-    }
-
-    function getFallbackRoast(kcal) {
-      if (kcal >= 1200) return '夭壽，這餐熱量直接原地起飛，是打算把這輩子的扣打一次用完嗎？';
-      if (kcal >= 800) return '這份量是在幫冬天存脂肪嗎？下一餐建議乖乖喝水配青菜贖罪。';
-      if (kcal <= 250) return '吃這麼仙是在修道嗎？小心餓到半夜忍不住直接點炸雞消夜。';
-      return '中規中矩的一餐，勉強放過你，但飲料跟醬料別偷偷加戲。';
     }
 
     document.getElementById('analyzeBtn').addEventListener('click', async () => {
@@ -840,12 +852,20 @@
       btn.disabled = true;
       statusMsg.classList.remove('hidden');
 
-      const promptText = `你是一位嘴巴超嗆、幽默毒舌但計算精準的台灣營養師。請分析使用者提供的食物照片與文字說明，估算實際攝取的總熱量與營養素，並用台灣口語（例如：夭壽、原地起飛、熱量炸彈、是在修仙嗎、罪惡感爆表）寫一句超嗆毒舌吐槽。
+      const roastStyles = [
+        '鄉民爆笑毒舌風（用台灣鄉民口吻狠狠吐槽這餐的熱量或油脂）',
+        '地獄健身教練風（看到這餐的熱量/碳水/脂肪快氣瘋的語氣）',
+        '冷面損友反諷風（表面稱讚其實在酸你今天減脂直接宣告破產）',
+        '靈魂拷問崩潰風（質問你是不是打算把這輩子的熱量扣打一次用完）'
+      ];
+      const pickedStyle = roastStyles[Math.floor(Math.random() * roastStyles.length)];
+
+      const promptText = `你是一位專業台灣營養師，同時也是一個嘴超賤的毒舌損友。請分析使用者提供的食物照片與文字說明，估算實際攝取的總熱量與營養素。
 補充說明：${desc || '無'}
 請直接回傳 JSON 物件，所有欄位必填（不可為空或省略）：
 {
   "name": "簡短餐點名稱（12字內）",
-  "roast": "一句超嗆、好笑不重複的台灣口語毒舌吐槽（28字內，針對這餐熱量/油脂/糖分或份量開酸）",
+  "roast": "請用『${pickedStyle}』寫一句超有梗、夠嗆的台灣口語吐槽（22～34字，前面加1個適合的emoji。高熱量/高油/高糖/高鈉請狠狠開嗆；若吃得超健康清淡請用反諷虧他是不是在吃草修仙，每次用詞都要有變化不要重複）",
   "description": "簡短份量說明（28字內）",
   "calories": 0,
   "protein": 0,
@@ -917,17 +937,16 @@
         return;
       }
 
-      const kcalVal = Math.round(Number(parsedResult.calories) || 0);
       const cLog = getCycleLog(selectedCycleKey);
       cLog.meals.push({
         id: Date.now(),
-        time: formatTimeNow(),
+        timeStr: formatNowTime(),
         mealType: document.getElementById('mealTypeInput').value,
         name: parsedResult.name || desc || '未命名餐點',
-        roast: (parsedResult.roast || '').trim() || getFallbackRoast(kcalVal),
+        roast: parsedResult.roast || '',
         description: parsedResult.description || '',
         images: [...selectedThumbnailsBase64],
-        calories: kcalVal,
+        calories: Math.round(Number(parsedResult.calories) || 0),
         protein: Math.round(Number(parsedResult.protein) || 0),
         carbs: Math.round(Number(parsedResult.carbs) || 0),
         fat: Math.round(Number(parsedResult.fat) || 0),
@@ -963,16 +982,7 @@
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
-      // 匯出純文字 JSON 備份（排除圖片 Base64 避免檔案過大）
-      const cleanLogs = {};
-      for (const [k, v] of Object.entries(logs)) {
-        cleanLogs[k] = {
-          burn: v.burn || 0,
-          water: v.water || 0,
-          meals: (v.meals || []).map(({ images, ...rest }) => rest)
-        };
-      }
-      const payload = { version: 2, exportedAt: new Date().toISOString(), settings, logs: cleanLogs };
+      const payload = { version: 2, exportedAt: new Date().toISOString(), settings, logs };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1024,14 +1034,6 @@
     function sumMealsCalories(entry) {
       if (!entry || !Array.isArray(entry.meals)) return 0;
       return entry.meals.reduce((acc, cur) => acc + (cur.calories || 0), 0);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
     function renderAll() {
@@ -1156,3 +1158,70 @@
         } else {
           if (t.val <= t.target) badgeHtml = `<span class="badge badge-ok">未超標</span>`;
           else badgeHtml = `<span class="badge badge-over">已超標 (+${Math.round(t.val - t.target)}${t.unit})</span>`;
+        }
+        return `<div class="nutrient-item"><span><b>${t.name}</b> · ${t.val} / ${t.target} ${t.unit}</span>${badgeHtml}</div>`;
+      }).join('');
+
+      const showRoast = (settings.roastMode || 'on') === 'on';
+      const mealListEl = document.getElementById('mealList');
+      if (cLog.meals.length === 0) {
+        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>`;
+      } else {
+        mealListEl.innerHTML = cLog.meals.map(m => {
+          const imgs = Array.isArray(m.images) ? m.images.slice(0, 4) : [];
+          let collageHtml = '';
+          if (imgs.length > 0) {
+            const countClass = `c-${Math.min(4, imgs.length)}`;
+            collageHtml = `
+              <div class="meal-collage ${countClass}" onclick="viewMealPhotos('${m.id}')" title="點擊放大照片">
+                ${imgs.map(src => `<img src="${src}" alt="餐點照片" />`).join('')}
+              </div>
+            `;
+          }
+
+          const roastHtml = (showRoast && m.roast)
+            ? `<div class="roast-banner"><span>${m.roast}</span></div>`
+            : '';
+
+          return `
+            <div class="meal-card">
+              ${roastHtml}
+              <div class="meal-body">
+                ${collageHtml}
+                <div class="meal-info">
+                  <div class="meal-header-row">
+                    <span class="meal-tag">${m.mealType}</span>
+                    <span class="meal-time">${m.timeStr || ''}</span>
+                  </div>
+                  <div class="meal-name">${m.name}</div>
+                  <div class="meal-kcal-big ${m.calories >= 900 ? 'high' : ''}">🔥 ${m.calories} 卡路里</div>
+                  <div class="meal-macros-line">
+                    <span>🍗 ${m.protein}g</span>
+                    <span>🌾 ${m.carbs}g</span>
+                    <span>🧈 ${m.fat}g</span>
+                  </div>
+                  ${m.description ? `<div class="meal-desc">${m.description}</div>` : ''}
+                  <div class="meal-micros">
+                    纖維 ${m.fiber}g · 鈉 ${m.sodium}mg · 鈣 ${m.calcium}mg · 鐵 ${m.iron}mg · 維C ${m.vitaminC}mg
+                  </div>
+                  <div class="meal-footer-actions">
+                    <button class="link-btn" onclick="openEditMeal('${m.id}')">編輯</button>
+                    <button class="link-btn" style="color:var(--danger);" onclick="deleteMeal('${m.id}')">刪除</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    handleUrlBurnParam();
+    if (!settings.apiKey) {
+      fillSettingsForm();
+      settingsPanel.classList.remove('hidden');
+    }
+    renderAll();
+  </script>
+</body>
+</html>
