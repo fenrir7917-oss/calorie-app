@@ -66,7 +66,7 @@
     .macro-row { display: flex; justify-content: space-around; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.85rem; flex-wrap: wrap; gap: 6px; }
     .water-bar-bg { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; border: 1px solid var(--border); }
     .water-bar-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.3s; }
-    .water-btns { display: flex; gap: 8px; }
+    .water-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .chart-7d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 110px; padding-top: 18px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
     .bar-val { font-size: 0.68rem; color: var(--subtext); margin-bottom: 2px; }
@@ -238,6 +238,7 @@
       <div class="water-btns">
         <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWater(250)">+250ml</button>
         <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWater(500)">+500ml</button>
+        <button class="btn btn-secondary btn-sm" onclick="addWaterCustom()">+自訂</button>
         <button class="btn btn-secondary btn-sm" onclick="addWater(-250)">-250</button>
       </div>
     </div>
@@ -507,7 +508,17 @@
       renderAll();
     };
 
-    // 圖片壓縮函式：將最長邊縮至 maxDim（預設 800px）、JPEG 品質 quality（預設 0.7）
+    window.addWaterCustom = function() {
+      const input = prompt('請輸入要增加的飲水量（ml，例如 350 或 600）：');
+      if (input === null) return;
+      const val = Math.round(Number(input.trim()));
+      if (!Number.isFinite(val) || val === 0) {
+        showAlert('請輸入有效的毫升數字（例如 350）。');
+        return;
+      }
+      window.addWater(val);
+    };
+
     async function compressImageToBase64(file, maxDim = 800, quality = 0.7) {
       try {
         if (typeof createImageBitmap === 'function') {
@@ -568,16 +579,16 @@
       const files = Array.from(e.target.files || []).slice(0, 6);
       selectedImagesBase64 = [];
       const grid = document.getElementById('previewGrid');
-      const prompt = document.getElementById('uploadPrompt');
+      const promptEl = document.getElementById('uploadPrompt');
       grid.innerHTML = '';
 
       if (files.length === 0) {
         grid.classList.add('hidden');
-        prompt.textContent = '📷 點擊開啟相機拍照 或 從相簿一次選多張';
+        promptEl.textContent = '📷 點擊開啟相機拍照 或 從相簿一次選多張';
         return;
       }
 
-      prompt.textContent = `📷 正在壓縮並載入 ${files.length} 張照片...`;
+      promptEl.textContent = `📷 正在壓縮並載入 ${files.length} 張照片...`;
       grid.classList.remove('hidden');
 
       for (const file of files) {
@@ -588,7 +599,7 @@
         grid.appendChild(img);
       }
 
-      prompt.textContent = `📷 已選擇 ${selectedImagesBase64.length} 張照片（已縮圖省流量，點擊可重選）`;
+      promptEl.textContent = `📷 已選擇 ${selectedImagesBase64.length} 張照片（已縮圖省流量，點擊可重選）`;
     });
 
     function safeParseAiJson(rawText) {
