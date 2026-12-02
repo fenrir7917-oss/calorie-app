@@ -46,14 +46,16 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
     .container { max-width: 500px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 6px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .boot-bar { font-size: 0.78rem; padding: 4px 10px; border-radius: 8px; margin-bottom: 12px; background: var(--danger-bg); color: var(--danger); font-weight: 700; text-align: center; }
+    .boot-bar.ok { background: var(--ok-bg); color: var(--primary); }
     .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 1.1rem; cursor: pointer; }
     .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid var(--border); }
     .card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     label { display: block; font-size: 0.85rem; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 1rem; margin-bottom: 12px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 1rem; margin-bottom: 12px; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; }
     .btn:active { background: var(--primary-dark); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -77,7 +79,7 @@
     .chart-7d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 110px; padding-top: 18px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
     .bar-val { font-size: 0.68rem; color: var(--subtext); margin-bottom: 2px; }
-    .bar-fill { width: 100%; max-width: 28px; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.3s; }
+    .bar-fill { width: 100%; max-width: 28px; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 4px; }
     .bar-col.over .bar-fill { background: var(--danger); }
     .bar-col.active .bar-date { color: var(--primary); font-weight: 800; text-decoration: underline; }
     .bar-date { font-size: 0.72rem; color: var(--subtext); margin-top: 4px; }
@@ -87,11 +89,10 @@
     .badge-ok { background: var(--ok-bg); color: var(--primary); }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
     .badge-over { background: var(--danger-bg); color: var(--danger); }
-    .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-
+    .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
     .meal-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
     .meal-card:last-child { margin-bottom: 0; }
-    .roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+    .roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; line-height: 1.4; }
     .meal-body { display: flex; align-items: stretch; }
     .meal-collage { width: 108px; min-height: 108px; flex-shrink: 0; display: grid; gap: 2px; background: var(--border); cursor: pointer; }
     .meal-collage.c-1 { grid-template-columns: 1fr; }
@@ -103,14 +104,13 @@
     .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
     .meal-time { font-size: 0.74rem; color: var(--subtext); }
     .meal-name { font-size: 0.98rem; font-weight: 800; color: var(--text); margin: 2px 0; word-break: break-word; }
-    .meal-kcal-big { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin: 2px 0 4px; display: flex; align-items: center; gap: 4px; }
+    .meal-kcal-big { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin: 2px 0 4px; }
     .meal-kcal-big.high { color: var(--danger); }
     .meal-macros-line { font-size: 0.8rem; font-weight: 700; color: var(--text); opacity: 0.9; display: flex; flex-wrap: wrap; gap: 8px; }
     .meal-usernote { font-size: 0.8rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; margin-top: 6px; word-break: break-word; }
     .meal-desc { font-size: 0.78rem; color: var(--subtext); margin-top: 4px; word-break: break-word; }
     .meal-micros { font-size: 0.74rem; color: var(--subtext); margin-top: 4px; }
     .meal-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
-
     .hidden { display: none !important; }
     .status-msg { text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--warn); margin-top: 10px; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; overflow-y: auto; }
@@ -124,18 +124,17 @@
   <div class="container">
     <header>
       <h1>🍱 AI 食物熱量紀錄</h1>
-      <button class="icon-btn" id="toggleSettingsBtn" title="設定">⚙️</button>
+      <button type="button" class="icon-btn" id="toggleSettingsBtn">⚙️</button>
     </header>
+    <div class="boot-bar" id="bootBar">⚠️ 程式載入中（若持續顯示此行代表貼上不完整）</div>
 
     <div class="card hidden" id="settingsPanel">
       <div class="card-title">
         <span>⚙️ 個人設定與備份</span>
-        <button class="btn btn-secondary btn-sm" id="closeSettingsBtn">收合</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeSettingsBtn">收合</button>
       </div>
-
       <label>Gemini API Key（必填，僅存於本機瀏覽器）</label>
       <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy 開頭的 API Key" />
-
       <div class="grid-2">
         <div>
           <label>每日熱量重算時間點</label>
@@ -152,7 +151,6 @@
           </select>
         </div>
       </div>
-
       <div class="grid-2">
         <div>
           <label>性別</label>
@@ -166,7 +164,6 @@
           <input type="number" id="ageInput" placeholder="30" />
         </div>
       </div>
-
       <div class="grid-2">
         <div>
           <label>身高（cm）</label>
@@ -177,7 +174,6 @@
           <input type="number" id="weightInput" placeholder="65" />
         </div>
       </div>
-
       <div class="grid-2">
         <div>
           <label>飲食目標</label>
@@ -192,14 +188,12 @@
           <input type="number" id="customTargetInput" placeholder="留空則自動換算" />
         </div>
       </div>
-
-      <button class="btn" id="saveSettingsBtn">💾 儲存所有設定</button>
-
+      <button type="button" class="btn" id="saveSettingsBtn">💾 儲存所有設定</button>
       <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
       <label>資料備份與還原（JSON）</label>
       <div class="grid-2">
-        <button class="btn btn-secondary" id="exportBtn">📤 匯出備份檔</button>
-        <button class="btn btn-secondary" id="importBtn">📥 匯入還原檔</button>
+        <button type="button" class="btn btn-secondary" id="exportBtn">📤 匯出備份檔</button>
+        <button type="button" class="btn btn-secondary" id="importBtn">📥 匯入還原檔</button>
       </div>
       <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
     </div>
@@ -213,18 +207,15 @@
         <option value="點心/飲料">點心/飲料</option>
         <option value="宵夜">宵夜</option>
       </select>
-
       <label>食物照片（可選 1～6 張；沒拍照也可直接用下方文字記）</label>
       <div class="upload-box" id="uploadBox">
         <div id="uploadPrompt">📷 點擊開啟相機拍照 或 從相簿一次選多張</div>
         <div class="preview-grid hidden" id="previewGrid"></div>
       </div>
       <input type="file" id="photoInput" accept="image/*" multiple class="hidden" />
-
       <label>店家 / 食物描述 / 補充說明（會完整保留顯示在明細）</label>
       <input type="text" id="foodDescInput" placeholder="例：7-11 番茄肉醬麵、水煮蛋2顆+無糖豆漿、只吃一半" />
-
-      <button class="btn" id="analyzeBtn">✨ 開始 AI 計算熱量並記錄</button>
+      <button type="button" class="btn" id="analyzeBtn">✨ 開始 AI 計算熱量並記錄</button>
       <div class="status-msg hidden" id="statusMsg"></div>
     </div>
 
@@ -236,9 +227,7 @@
           <span id="currentDateLabel" style="font-size:0.9rem; color:var(--subtext);"></span>
         </div>
       </div>
-
       <div class="banner-burn hidden" id="burnBanner"></div>
-
       <div class="grid-2">
         <div>
           <label>每日基礎目標 (kcal)</label>
@@ -249,7 +238,6 @@
           <input type="number" id="burnInput" placeholder="0" />
         </div>
       </div>
-
       <div class="summary-box" id="summaryBox">
         <div id="summaryTitle" style="font-size:0.88rem; font-weight:700;">本輪還可攝取（熱量赤字）</div>
         <div class="big-num" id="remainingKcal">0 kcal</div>
@@ -267,10 +255,10 @@
         <div class="water-bar-fill" id="waterBarFill"></div>
       </div>
       <div class="water-btns">
-        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWater(250)">+250ml</button>
-        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWater(500)">+500ml</button>
-        <button class="btn btn-secondary btn-sm" onclick="addWaterCustom()">+自訂</button>
-        <button class="btn btn-secondary btn-sm" onclick="addWater(-250)">-250</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="water250Btn">+250ml</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="water500Btn">+500ml</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="waterCustomBtn">+自訂</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="waterMinusBtn">-250</button>
       </div>
     </div>
 
@@ -293,7 +281,7 @@
     <div class="card">
       <div class="card-title">
         <span>🍽️ 飲食明細</span>
-        <button class="btn btn-secondary btn-sm" id="backTodayBtn" style="display:none;">回到今日</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="backTodayBtn" style="display:none;">回到今日</button>
       </div>
       <div id="mealList"></div>
     </div>
@@ -305,7 +293,6 @@
         <span>✏️ 編輯飲食紀錄</span>
       </div>
       <input type="hidden" id="editMealId" />
-
       <div class="grid-2">
         <div>
           <label>餐別</label>
@@ -322,72 +309,40 @@
           <input type="number" id="editCalories" min="0" step="1" />
         </div>
       </div>
-
       <label>餐點名稱</label>
       <input type="text" id="editName" />
-
       <label>你的原始輸入（店家 / 食物敘述）</label>
       <input type="text" id="editUserNote" />
-
       <label>毒舌吐槽評語（選填）</label>
       <input type="text" id="editRoast" />
-
       <label>AI 份量 / 估算說明</label>
       <input type="text" id="editDescription" />
-
       <div class="grid-3">
-        <div>
-          <label>蛋白 (g)</label>
-          <input type="number" id="editProtein" min="0" step="1" />
-        </div>
-        <div>
-          <label>碳水 (g)</label>
-          <input type="number" id="editCarbs" min="0" step="1" />
-        </div>
-        <div>
-          <label>脂肪 (g)</label>
-          <input type="number" id="editFat" min="0" step="1" />
-        </div>
+        <div><label>蛋白 (g)</label><input type="number" id="editProtein" min="0" step="1" /></div>
+        <div><label>碳水 (g)</label><input type="number" id="editCarbs" min="0" step="1" /></div>
+        <div><label>脂肪 (g)</label><input type="number" id="editFat" min="0" step="1" /></div>
       </div>
-
       <div class="grid-3">
-        <div>
-          <label>纖維 (g)</label>
-          <input type="number" id="editFiber" min="0" step="1" />
-        </div>
-        <div>
-          <label>鈉 (mg)</label>
-          <input type="number" id="editSodium" min="0" step="1" />
-        </div>
-        <div>
-          <label>鈣 (mg)</label>
-          <input type="number" id="editCalcium" min="0" step="1" />
-        </div>
+        <div><label>纖維 (g)</label><input type="number" id="editFiber" min="0" step="1" /></div>
+        <div><label>鈉 (mg)</label><input type="number" id="editSodium" min="0" step="1" /></div>
+        <div><label>鈣 (mg)</label><input type="number" id="editCalcium" min="0" step="1" /></div>
       </div>
-
       <div class="grid-2">
-        <div>
-          <label>鐵 (mg)</label>
-          <input type="number" id="editIron" min="0" step="0.1" />
-        </div>
-        <div>
-          <label>維生素 C (mg)</label>
-          <input type="number" id="editVitaminC" min="0" step="1" />
-        </div>
+        <div><label>鐵 (mg)</label><input type="number" id="editIron" min="0" step="0.1" /></div>
+        <div><label>維生素 C (mg)</label><input type="number" id="editVitaminC" min="0" step="1" /></div>
       </div>
-
       <div class="modal-actions">
-        <button class="btn btn-secondary btn-sm" id="cancelEditMealBtn">取消</button>
-        <button class="btn btn-sm" id="saveEditMealBtn">儲存修改</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="cancelEditMealBtn">取消</button>
+        <button type="button" class="btn btn-sm" id="saveEditMealBtn">儲存修改</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay hidden" id="photoViewerModal" onclick="this.classList.add('hidden')">
-    <div class="modal-card" style="max-width:440px; padding:12px;" onclick="event.stopPropagation()">
+  <div class="modal-overlay hidden" id="photoViewerModal">
+    <div class="modal-card" style="max-width:440px; padding:12px;">
       <div id="photoViewerGrid" style="display:flex; flex-direction:column; gap:10px;"></div>
       <div class="modal-actions">
-        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('photoViewerModal').classList.add('hidden')">關閉</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="closePhotoViewerBtn">關閉</button>
       </div>
     </div>
   </div>
@@ -396,249 +351,593 @@
     <div class="modal-card">
       <div id="alertModalText" style="font-size:1rem; line-height:1.5;"></div>
       <div class="modal-actions">
-        <button class="link-btn" id="alertModalCloseBtn">關閉</button>
+        <button type="button" class="link-btn" id="alertModalCloseBtn">關閉</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY_SETTINGS = 'calorie_app_settings_v2';
-    const STORAGE_KEY_LOGS = 'calorie_app_logs_v2';
+    (function () {
+      var STORAGE_KEY_SETTINGS = 'calorie_app_settings_v2';
+      var STORAGE_KEY_LOGS = 'calorie_app_logs_v2';
 
-    const DEFAULT_SETTINGS = {
-      apiKey: '',
-      resetHour: 19,
-      roastMode: 'on',
-      gender: 'male',
-      age: 30,
-      height: 170,
-      weight: 65,
-      goal: 'lose',
-      customTarget: ''
-    };
+      var DEFAULT_SETTINGS = {
+        apiKey: '',
+        resetHour: 19,
+        roastMode: 'on',
+        gender: 'male',
+        age: 30,
+        height: 170,
+        weight: 65,
+        goal: 'lose',
+        customTarget: ''
+      };
 
-    let settings = loadSettings();
-    let logs = loadLogs();
-
-    let selectedCalendarDateStr = getRealTodayStr();
-    let selectedCycleKey = getCurrentCycleKey();
-    let selectedImagesBase64 = [];
-    let selectedThumbnailsBase64 = [];
-
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const merged = { ...DEFAULT_SETTINGS, ...parsed };
-          if (typeof parsed.resetHour === 'undefined' && typeof parsed.dayStartHour !== 'undefined') {
-            merged.resetHour = Number(parsed.dayStartHour) || 0;
-          }
-          return merged;
-        }
-        const legacyKey = localStorage.getItem('gemini_api_key');
-        if (legacyKey) return { ...DEFAULT_SETTINGS, apiKey: legacyKey };
-      } catch (e) {}
-      return { ...DEFAULT_SETTINGS };
-    }
-
-    function saveSettingsToStorage() {
-      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-    }
-
-    function loadLogs() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_LOGS);
-        if (raw) return normalizeLogsMap(JSON.parse(raw));
-      } catch (e) {}
-      return {};
-    }
-
-    function normalizeLogsMap(rawObj) {
-      if (!rawObj || typeof rawObj !== 'object') return {};
-      const source = rawObj.logs && typeof rawObj.logs === 'object' ? rawObj.logs : rawObj;
-      const result = {};
-      for (const [k, v] of Object.entries(source)) {
-        if (!v || typeof v !== 'object') continue;
-        const meals = Array.isArray(v.meals) ? v.meals : (Array.isArray(v.items) ? v.items : []);
-        result[k] = {
-          burn: Number(v.burn ?? v.exercise ?? 0) || 0,
-          water: Number(v.water ?? v.waterMl ?? 0) || 0,
-          meals: meals.map((m, idx) => ({
-            id: m.id || (Date.now() + idx),
-            timeStr: m.timeStr || '',
-            mealType: m.mealType || m.type || '餐點',
-            name: m.name || m.title || '未命名餐點',
-            userNote: m.userNote || '',
-            roast: m.roast || '',
-            description: m.description || m.desc || '',
-            images: Array.isArray(m.images) ? m.images : [],
-            calories: Math.round(Number(m.calories ?? m.kcal ?? 0) || 0),
-            protein: Math.round(Number(m.protein ?? 0) || 0),
-            carbs: Math.round(Number(m.carbs ?? 0) || 0),
-            fat: Math.round(Number(m.fat ?? 0) || 0),
-            fiber: Math.round(Number(m.fiber ?? 0) || 0),
-            sodium: Math.round(Number(m.sodium ?? 0) || 0),
-            calcium: Math.round(Number(m.calcium ?? 0) || 0),
-            iron: Number((Number(m.iron ?? 0) || 0).toFixed(1)),
-            vitaminC: Math.round(Number(m.vitaminC ?? m.vitC ?? 0) || 0)
-          }))
-        };
+      function safeGetItem(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
       }
-      return result;
-    }
 
-    function saveLogsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
-      } catch (e) {
-        const keys = Object.keys(logs).sort();
-        for (const k of keys) {
-          if (logs[k]?.meals) {
-            for (const m of logs[k].meals) {
-              if (m.images && m.images.length > 0) {
-                m.images = [];
-                try {
-                  localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
-                  return;
-                } catch (e2) {}
-              }
+      function safeSetItem(key, val) {
+        try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+      }
+
+      function loadSettings() {
+        var raw = safeGetItem(STORAGE_KEY_SETTINGS);
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            var merged = Object.assign({}, DEFAULT_SETTINGS, parsed);
+            if (typeof parsed.resetHour === 'undefined' && typeof parsed.dayStartHour !== 'undefined') {
+              merged.resetHour = Number(parsed.dayStartHour) || 0;
+            }
+            return merged;
+          } catch (e) {}
+        }
+        var legacyKey = safeGetItem('gemini_api_key');
+        if (legacyKey) return Object.assign({}, DEFAULT_SETTINGS, { apiKey: legacyKey });
+        return Object.assign({}, DEFAULT_SETTINGS);
+      }
+
+      function normalizeLogsMap(rawObj) {
+        if (!rawObj || typeof rawObj !== 'object') return {};
+        var source = (rawObj.logs && typeof rawObj.logs === 'object') ? rawObj.logs : rawObj;
+        var result = {};
+        var keys = Object.keys(source);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var v = source[k];
+          if (!v || typeof v !== 'object') continue;
+          var meals = Array.isArray(v.meals) ? v.meals : (Array.isArray(v.items) ? v.items : []);
+          var normMeals = [];
+          for (var j = 0; j < meals.length; j++) {
+            var m = meals[j];
+            normMeals.push({
+              id: m.id || (Date.now() + j),
+              timeStr: m.timeStr || '',
+              mealType: m.mealType || m.type || '餐點',
+              name: m.name || m.title || '未命名餐點',
+              userNote: m.userNote || '',
+              roast: m.roast || '',
+              description: m.description || m.desc || '',
+              images: Array.isArray(m.images) ? m.images : [],
+              calories: Math.round(Number(m.calories != null ? m.calories : (m.kcal || 0)) || 0),
+              protein: Math.round(Number(m.protein || 0) || 0),
+              carbs: Math.round(Number(m.carbs || 0) || 0),
+              fat: Math.round(Number(m.fat || 0) || 0),
+              fiber: Math.round(Number(m.fiber || 0) || 0),
+              sodium: Math.round(Number(m.sodium || 0) || 0),
+              calcium: Math.round(Number(m.calcium || 0) || 0),
+              iron: Number((Number(m.iron || 0) || 0).toFixed(1)),
+              vitaminC: Math.round(Number(m.vitaminC != null ? m.vitaminC : (m.vitC || 0)) || 0)
+            });
+          }
+          result[k] = {
+            burn: Number(v.burn != null ? v.burn : (v.exercise || 0)) || 0,
+            water: Number(v.water != null ? v.water : (v.waterMl || 0)) || 0,
+            meals: normMeals
+          };
+        }
+        return result;
+      }
+
+      function loadLogs() {
+        var raw = safeGetItem(STORAGE_KEY_LOGS);
+        if (raw) {
+          try { return normalizeLogsMap(JSON.parse(raw)); } catch (e) {}
+        }
+        return {};
+      }
+
+      var settings = loadSettings();
+      var logs = loadLogs();
+
+      function saveSettingsToStorage() {
+        safeSetItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      }
+
+      function saveLogsToStorage() {
+        if (safeSetItem(STORAGE_KEY_LOGS, JSON.stringify(logs))) return;
+        var keys = Object.keys(logs).sort();
+        for (var i = 0; i < keys.length; i++) {
+          var meals = logs[keys[i]] && logs[keys[i]].meals;
+          if (!meals) continue;
+          for (var j = 0; j < meals.length; j++) {
+            if (meals[j].images && meals[j].images.length > 0) {
+              meals[j].images = [];
+              if (safeSetItem(STORAGE_KEY_LOGS, JSON.stringify(logs))) return;
             }
           }
         }
       }
-    }
 
-    function formatDateYMD(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function formatDateDisplay(ymd) {
-      const [y, m, d] = ymd.split('-');
-      return `${y}年${Number(m)}月${Number(d)}日`;
-    }
-
-    function formatNowTime() {
-      const now = new Date();
-      const h = now.getHours();
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const period = h < 12 ? '上午' : '午後';
-      const h12 = h % 12 === 0 ? 12 : h % 12;
-      return `${h12}:${m} ${period}`;
-    }
-
-    function getRealTodayStr() {
-      return formatDateYMD(new Date());
-    }
-
-    function getCurrentCycleKey() {
-      const hour = Number(settings.resetHour) || 0;
-      const now = new Date();
-      if (hour === 19) {
-        const d = new Date(now);
-        if (d.getHours() < 19) {
-          d.setDate(d.getDate() - 1);
-        }
-        return `${formatDateYMD(d)}_19`;
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
       }
-      return formatDateYMD(now);
-    }
 
-    function getCycleLog(cycleKey) {
-      if (!logs[cycleKey]) {
-        const realToday = getRealTodayStr();
-        if (cycleKey.endsWith('_19') && logs[realToday] && (logs[realToday].meals?.length || logs[realToday].burn || logs[realToday].water)) {
-          logs[cycleKey] = {
-            burn: logs[realToday].burn || 0,
-            water: logs[realToday].water || 0,
-            meals: [...(logs[realToday].meals || [])]
+      function formatDateYMD(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function formatDateDisplay(ymd) {
+        var parts = ymd.split('-');
+        return parts[0] + '年' + Number(parts[1]) + '月' + Number(parts[2]) + '日';
+      }
+
+      function formatNowTime() {
+        var now = new Date();
+        var h = now.getHours();
+        var m = pad2(now.getMinutes());
+        var period = h < 12 ? '上午' : '午後';
+        var h12 = h % 12 === 0 ? 12 : h % 12;
+        return h12 + ':' + m + ' ' + period;
+      }
+
+      function getRealTodayStr() {
+        return formatDateYMD(new Date());
+      }
+
+      function getCurrentCycleKey() {
+        var hour = Number(settings.resetHour) || 0;
+        var now = new Date();
+        if (hour === 19) {
+          var d = new Date(now);
+          if (d.getHours() < 19) d.setDate(d.getDate() - 1);
+          return formatDateYMD(d) + '_19';
+        }
+        return formatDateYMD(now);
+      }
+
+      var selectedCalendarDateStr = getRealTodayStr();
+      var selectedCycleKey = getCurrentCycleKey();
+      var selectedImagesBase64 = [];
+      var selectedThumbnailsBase64 = [];
+
+      function getCycleLog(cycleKey) {
+        if (!logs[cycleKey]) {
+          var realToday = getRealTodayStr();
+          if (cycleKey.slice(-3) === '_19' && logs[realToday] && ((logs[realToday].meals && logs[realToday].meals.length) || logs[realToday].burn || logs[realToday].water)) {
+            logs[cycleKey] = {
+              burn: logs[realToday].burn || 0,
+              water: logs[realToday].water || 0,
+              meals: (logs[realToday].meals || []).slice()
+            };
+            saveLogsToStorage();
+          } else {
+            logs[cycleKey] = { burn: 0, water: 0, meals: [] };
+          }
+        }
+        return logs[cycleKey];
+      }
+
+      function calculateBaseTarget() {
+        if (settings.customTarget && Number(settings.customTarget) > 0) {
+          return Math.round(Number(settings.customTarget));
+        }
+        var w = Number(settings.weight) || 65;
+        var h = Number(settings.height) || 170;
+        var a = Number(settings.age) || 30;
+        var bmr = settings.gender === 'female' ? (10 * w + 6.25 * h - 5 * a - 161) : (10 * w + 6.25 * h - 5 * a + 5);
+        var tdee = bmr * 1.2;
+        if (settings.goal === 'lose') return Math.round(tdee - 300);
+        if (settings.goal === 'gain') return Math.round(tdee + 250);
+        return Math.round(tdee);
+      }
+
+      function showAlert(msg) {
+        document.getElementById('alertModalText').textContent = msg;
+        document.getElementById('alertModal').classList.remove('hidden');
+      }
+
+      document.getElementById('alertModalCloseBtn').onclick = function () {
+        document.getElementById('alertModal').classList.add('hidden');
+      };
+
+      document.getElementById('closePhotoViewerBtn').onclick = function () {
+        document.getElementById('photoViewerModal').classList.add('hidden');
+      };
+
+      function viewMealPhotos(id) {
+        var cLog = getCycleLog(selectedCycleKey);
+        var meal = cLog.meals.find(function (m) { return String(m.id) === String(id); });
+        if (!meal || !meal.images || meal.images.length === 0) return;
+        var grid = document.getElementById('photoViewerGrid');
+        grid.innerHTML = meal.images.map(function (src) {
+          return '<img src="' + src + '" style="width:100%; border-radius:10px; object-fit:contain;" />';
+        }).join('');
+        document.getElementById('photoViewerModal').classList.remove('hidden');
+      }
+
+      function openEditMeal(id) {
+        var cLog = getCycleLog(selectedCycleKey);
+        var meal = cLog.meals.find(function (m) { return String(m.id) === String(id); });
+        if (!meal) return;
+        document.getElementById('editMealId').value = String(meal.id);
+        document.getElementById('editMealType').value = meal.mealType || '早餐';
+        document.getElementById('editName').value = meal.name || '';
+        document.getElementById('editUserNote').value = meal.userNote || '';
+        document.getElementById('editRoast').value = meal.roast || '';
+        document.getElementById('editDescription').value = meal.description || '';
+        document.getElementById('editCalories').value = meal.calories || 0;
+        document.getElementById('editProtein').value = meal.protein || 0;
+        document.getElementById('editCarbs').value = meal.carbs || 0;
+        document.getElementById('editFat').value = meal.fat || 0;
+        document.getElementById('editFiber').value = meal.fiber || 0;
+        document.getElementById('editSodium').value = meal.sodium || 0;
+        document.getElementById('editCalcium').value = meal.calcium || 0;
+        document.getElementById('editIron').value = meal.iron || 0;
+        document.getElementById('editVitaminC').value = meal.vitaminC || 0;
+        document.getElementById('editMealModal').classList.remove('hidden');
+      }
+
+      function deleteMeal(id) {
+        var cLog = getCycleLog(selectedCycleKey);
+        cLog.meals = cLog.meals.filter(function (m) { return String(m.id) !== String(id); });
+        saveLogsToStorage();
+        renderAll();
+      }
+
+      document.getElementById('cancelEditMealBtn').onclick = function () {
+        document.getElementById('editMealModal').classList.add('hidden');
+      };
+
+      document.getElementById('saveEditMealBtn').onclick = function () {
+        var id = document.getElementById('editMealId').value;
+        var cLog = getCycleLog(selectedCycleKey);
+        var idx = cLog.meals.findIndex(function (m) { return String(m.id) === String(id); });
+        if (idx === -1) return;
+        var nameVal = document.getElementById('editName').value.trim();
+        cLog.meals[idx] = Object.assign({}, cLog.meals[idx], {
+          mealType: document.getElementById('editMealType').value,
+          name: nameVal || '未命名餐點',
+          userNote: document.getElementById('editUserNote').value.trim(),
+          roast: document.getElementById('editRoast').value.trim(),
+          description: document.getElementById('editDescription').value.trim(),
+          calories: Math.max(0, Math.round(Number(document.getElementById('editCalories').value) || 0)),
+          protein: Math.max(0, Math.round(Number(document.getElementById('editProtein').value) || 0)),
+          carbs: Math.max(0, Math.round(Number(document.getElementById('editCarbs').value) || 0)),
+          fat: Math.max(0, Math.round(Number(document.getElementById('editFat').value) || 0)),
+          fiber: Math.max(0, Math.round(Number(document.getElementById('editFiber').value) || 0)),
+          sodium: Math.max(0, Math.round(Number(document.getElementById('editSodium').value) || 0)),
+          calcium: Math.max(0, Math.round(Number(document.getElementById('editCalcium').value) || 0)),
+          iron: Math.max(0, Number((Number(document.getElementById('editIron').value) || 0).toFixed(1))),
+          vitaminC: Math.max(0, Math.round(Number(document.getElementById('editVitaminC').value) || 0))
+        });
+        saveLogsToStorage();
+        document.getElementById('editMealModal').classList.add('hidden');
+        renderAll();
+      };
+
+      function handleUrlBurnParam() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has('burn')) {
+          var val = Math.round(parseFloat(params.get('burn')));
+          if (!isNaN(val) && val >= 0) {
+            selectedCalendarDateStr = getRealTodayStr();
+            selectedCycleKey = getCurrentCycleKey();
+            var cLog = getCycleLog(selectedCycleKey);
+            cLog.burn = val;
+            saveLogsToStorage();
+            var banner = document.getElementById('burnBanner');
+            banner.textContent = '⚡ 已自動帶入本輪運動消耗：' + val + ' kcal';
+            banner.classList.remove('hidden');
+          }
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+
+      var settingsPanel = document.getElementById('settingsPanel');
+      function fillSettingsForm() {
+        document.getElementById('apiKeyInput').value = settings.apiKey || '';
+        document.getElementById('resetHourInput').value = String(settings.resetHour != null ? settings.resetHour : 19);
+        document.getElementById('roastModeInput').value = settings.roastMode || 'on';
+        document.getElementById('genderInput').value = settings.gender || 'male';
+        document.getElementById('ageInput').value = settings.age || 30;
+        document.getElementById('heightInput').value = settings.height || 170;
+        document.getElementById('weightInput').value = settings.weight || 65;
+        document.getElementById('goalInput').value = settings.goal || 'lose';
+        document.getElementById('customTargetInput').value = settings.customTarget || '';
+      }
+
+      document.getElementById('toggleSettingsBtn').onclick = function () {
+        fillSettingsForm();
+        settingsPanel.classList.toggle('hidden');
+      };
+
+      document.getElementById('closeSettingsBtn').onclick = function () {
+        settingsPanel.classList.add('hidden');
+      };
+
+      document.getElementById('saveSettingsBtn').onclick = function () {
+        settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+        settings.resetHour = Number(document.getElementById('resetHourInput').value) || 0;
+        settings.roastMode = document.getElementById('roastModeInput').value || 'on';
+        settings.gender = document.getElementById('genderInput').value;
+        settings.age = Number(document.getElementById('ageInput').value) || 30;
+        settings.height = Number(document.getElementById('heightInput').value) || 170;
+        settings.weight = Number(document.getElementById('weightInput').value) || 65;
+        settings.goal = document.getElementById('goalInput').value;
+        settings.customTarget = document.getElementById('customTargetInput').value.trim();
+        saveSettingsToStorage();
+        selectedCalendarDateStr = getRealTodayStr();
+        selectedCycleKey = getCurrentCycleKey();
+        settingsPanel.classList.add('hidden');
+        renderAll();
+        showAlert('設定已儲存！');
+      };
+
+      document.getElementById('burnInput').onchange = function (e) {
+        var val = Math.max(0, Math.round(Number(e.target.value) || 0));
+        var cLog = getCycleLog(selectedCycleKey);
+        cLog.burn = val;
+        saveLogsToStorage();
+        renderAll();
+      };
+
+      function addWater(delta) {
+        var cLog = getCycleLog(selectedCycleKey);
+        cLog.water = Math.max(0, (cLog.water || 0) + delta);
+        saveLogsToStorage();
+        renderAll();
+      }
+
+      document.getElementById('water250Btn').onclick = function () { addWater(250); };
+      document.getElementById('water500Btn').onclick = function () { addWater(500); };
+      document.getElementById('waterMinusBtn').onclick = function () { addWater(-250); };
+      document.getElementById('waterCustomBtn').onclick = function () {
+        var input = prompt('請輸入要增加的飲水量（ml，例如 350 或 600）：');
+        if (input === null) return;
+        var val = Math.round(Number(input.trim()));
+        if (!isFinite(val) || val === 0) {
+          showAlert('請輸入有效的毫升數字（例如 350）。');
+          return;
+        }
+        addWater(val);
+      };
+
+      function compressImageDual(file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              function resize(maxDim, q) {
+                var w = img.width;
+                var h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                  else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                var c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                return c.toDataURL('image/jpeg', q);
+              }
+              resolve({ apiImg: resize(800, 0.7), thumbImg: resize(280, 0.65) });
+            };
+            img.src = ev.target.result;
           };
-          saveLogsToStorage();
-        } else {
-          logs[cycleKey] = { burn: 0, water: 0, meals: [] };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      var photoInput = document.getElementById('photoInput');
+      document.getElementById('uploadBox').onclick = function () {
+        photoInput.click();
+      };
+
+      photoInput.onchange = async function (e) {
+        var files = Array.prototype.slice.call(e.target.files || [], 0, 6);
+        selectedImagesBase64 = [];
+        selectedThumbnailsBase64 = [];
+        var grid = document.getElementById('previewGrid');
+        var promptEl = document.getElementById('uploadPrompt');
+        grid.innerHTML = '';
+        if (files.length === 0) {
+          grid.classList.add('hidden');
+          promptEl.textContent = '📷 點擊開啟相機拍照 或 從相簿一次選多張';
+          return;
         }
+        promptEl.textContent = '📷 正在壓縮並載入 ' + files.length + ' 張照片...';
+        grid.classList.remove('hidden');
+        for (var i = 0; i < files.length; i++) {
+          var res = await compressImageDual(files[i]);
+          selectedImagesBase64.push(res.apiImg);
+          selectedThumbnailsBase64.push(res.thumbImg);
+          var img = document.createElement('img');
+          img.src = res.thumbImg;
+          grid.appendChild(img);
+        }
+        promptEl.textContent = '📷 已選擇 ' + selectedImagesBase64.length + ' 張照片（已縮圖省流量，點擊可重選）';
+      };
+
+      function safeParseAiJson(rawText) {
+        var cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        var firstBrace = cleaned.indexOf('{');
+        var lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+          cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+        }
+        return JSON.parse(cleaned);
       }
-      return logs[cycleKey];
-    }
 
-    function calculateBaseTarget() {
-      if (settings.customTarget && Number(settings.customTarget) > 0) {
-        return Math.round(Number(settings.customTarget));
-      }
-      const w = Number(settings.weight) || 65;
-      const h = Number(settings.height) || 170;
-      const a = Number(settings.age) || 30;
-      const bmr = settings.gender === 'female'
-        ? (10 * w + 6.25 * h - 5 * a - 161)
-        : (10 * w + 6.25 * h - 5 * a + 5);
-      const tdee = bmr * 1.2;
-      if (settings.goal === 'lose') return Math.round(tdee - 300);
-      if (settings.goal === 'gain') return Math.round(tdee + 250);
-      return Math.round(tdee);
-    }
+      document.getElementById('analyzeBtn').onclick = async function () {
+        if (!settings.apiKey) {
+          fillSettingsForm();
+          settingsPanel.classList.remove('hidden');
+          showAlert('請先在上方設定面板填入你的 Gemini API Key 並儲存！');
+          return;
+        }
+        var desc = document.getElementById('foodDescInput').value.trim();
+        if (selectedImagesBase64.length === 0 && !desc) {
+          showAlert('請至少上傳一張食物照片，或在下方輸入食物描述！');
+          return;
+        }
+        var btn = document.getElementById('analyzeBtn');
+        var statusMsg = document.getElementById('statusMsg');
+        btn.disabled = true;
+        statusMsg.classList.remove('hidden');
+        statusMsg.textContent = '⏳ 正在使用 gemini-3.8-flash 分析營養成分...';
 
-    function showAlert(msg) {
-      document.getElementById('alertModalText').textContent = msg;
-      document.getElementById('alertModal').classList.remove('hidden');
-    }
+        var roastStyles = [
+          '鄉民爆笑毒舌風（用台灣鄉民口吻狠狠吐槽這餐的熱量或油脂）',
+          '地獄健身教練風（看到這餐的熱量或碳水脂肪快氣瘋的語氣）',
+          '冷面損友反諷風（表面稱讚其實在酸減脂宣告破產）',
+          '靈魂拷問崩潰風（質問是不是打算把這輩子的熱量扣打一次用完）'
+        ];
+        var pickedStyle = roastStyles[Math.floor(Math.random() * roastStyles.length)];
+        var promptText = '你是一位專業台灣營養師，同時也是一個嘴超賤的毒舌損友。請分析食物照片與文字說明，估算實際攝取的總熱量與營養素。補充說明：' + (desc || '無') + '。請直接回傳 JSON 物件，所有欄位必填：{"name":"簡短餐點名稱(12字內)","roast":"用' + pickedStyle + '寫一句夠嗆的台灣口語吐槽(22到34字，前面加1個emoji，高熱量高油高糖狠狠開嗆，太清淡反諷在吃草修仙)","description":"簡短份量說明(28字內)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sodium":0,"calcium":0,"iron":0,"vitaminC":0}';
 
-    document.getElementById('alertModalCloseBtn').addEventListener('click', () => {
-      document.getElementById('alertModal').classList.add('hidden');
-    });
+        var parts = [{ text: promptText }];
+        for (var i = 0; i < selectedImagesBase64.length; i++) {
+          parts.push({
+            inline_data: { mime_type: 'image/jpeg', data: selectedImagesBase64[i].split(',')[1] }
+          });
+        }
 
-    window.viewMealPhotos = function(id) {
-      const cLog = getCycleLog(selectedCycleKey);
-      const meal = cLog.meals.find(m => String(m.id) === String(id));
-      if (!meal || !meal.images || meal.images.length === 0) return;
-      const grid = document.getElementById('photoViewerGrid');
-      grid.innerHTML = meal.images.map(src => `<img src="${src}" style="width:100%; border-radius:10px; object-fit:contain;" />`).join('');
-      document.getElementById('photoViewerModal').classList.remove('hidden');
-    };
+        var parsedResult = null;
+        var lastErr = '';
+        try {
+          var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + encodeURIComponent(settings.apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: parts }],
+              generationConfig: {
+                temperature: 0.5,
+                maxOutputTokens: 2048,
+                responseMimeType: 'application/json',
+                thinkingConfig: { thinkingBudget: 0 }
+              }
+            })
+          });
+          var data = await res.json();
+          if (!res.ok) {
+            lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          } else {
+            var rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+            var parsed = safeParseAiJson(rawText);
+            if (parsed && typeof parsed.calories === 'number') {
+              parsedResult = parsed;
+            } else {
+              lastErr = 'AI 回傳格式不完整，請重試一次';
+            }
+          }
+        } catch (err) {
+          lastErr = 'AI 回傳解析失敗，請再按一次重試';
+        }
 
-    window.openEditMeal = function(id) {
-      const cLog = getCycleLog(selectedCycleKey);
-      const meal = cLog.meals.find(m => String(m.id) === String(id));
-      if (!meal) return;
+        btn.disabled = false;
+        statusMsg.classList.add('hidden');
 
-      document.getElementById('editMealId').value = String(meal.id);
-      document.getElementById('editMealType').value = meal.mealType || '早餐';
-      document.getElementById('editName').value = meal.name || '';
-      document.getElementById('editUserNote').value = meal.userNote || '';
-      document.getElementById('editRoast').value = meal.roast || '';
-      document.getElementById('editDescription').value = meal.description || '';
-      document.getElementById('editCalories').value = meal.calories ?? 0;
-      document.getElementById('editProtein').value = meal.protein ?? 0;
-      document.getElementById('editCarbs').value = meal.carbs ?? 0;
-      document.getElementById('editFat').value = meal.fat ?? 0;
-      document.getElementById('editFiber').value = meal.fiber ?? 0;
-      document.getElementById('editSodium').value = meal.sodium ?? 0;
-      document.getElementById('editCalcium').value = meal.calcium ?? 0;
-      document.getElementById('editIron').value = meal.iron ?? 0;
-      document.getElementById('editVitaminC').value = meal.vitaminC ?? 0;
+        if (!parsedResult) {
+          showAlert('分析失敗：' + lastErr);
+          return;
+        }
 
-      document.getElementById('editMealModal').classList.remove('hidden');
-    };
+        var cLog = getCycleLog(selectedCycleKey);
+        cLog.meals.push({
+          id: Date.now(),
+          timeStr: formatNowTime(),
+          mealType: document.getElementById('mealTypeInput').value,
+          name: parsedResult.name || desc || '未命名餐點',
+          userNote: desc,
+          roast: parsedResult.roast || '',
+          description: parsedResult.description || '',
+          images: selectedThumbnailsBase64.slice(),
+          calories: Math.round(Number(parsedResult.calories) || 0),
+          protein: Math.round(Number(parsedResult.protein) || 0),
+          carbs: Math.round(Number(parsedResult.carbs) || 0),
+          fat: Math.round(Number(parsedResult.fat) || 0),
+          fiber: Math.round(Number(parsedResult.fiber) || 0),
+          sodium: Math.round(Number(parsedResult.sodium) || 0),
+          calcium: Math.round(Number(parsedResult.calcium) || 0),
+          iron: Number((Number(parsedResult.iron) || 0).toFixed(1)),
+          vitaminC: Math.round(Number(parsedResult.vitaminC) || 0)
+        });
 
-    document.getElementById('cancelEditMealBtn').addEventListener('click', () => {
-      document.getElementById('editMealModal').classList.add('hidden');
-    });
+        saveLogsToStorage();
+        document.getElementById('foodDescInput').value = '';
+        selectedImagesBase64 = [];
+        selectedThumbnailsBase64 = [];
+        photoInput.value = '';
+        document.getElementById('previewGrid').innerHTML = '';
+        document.getElementById('previewGrid').classList.add('hidden');
+        document.getElementById('uploadPrompt').textContent = '📷 點擊開啟相機拍照 或 從相簿一次選多張';
+        renderAll();
+      };
 
-    document.getElementById('saveEditMealBtn').addEventListener('click', () => {
-      const id = document.getElementById('editMealId').value;
-      const cLog = getCycleLog(selectedCycleKey);
-      const idx = cLog.meals.findIndex(m => String(m.id) === String(id));
-      if (idx === -1) return;
+      document.getElementById('backTodayBtn').onclick = function () {
+        selectedCalendarDateStr = getRealTodayStr();
+        selectedCycleKey = getCurrentCycleKey();
+        renderAll();
+      };
 
-      const nameVal = document.getElementById('editName').value.trim();
-      cLog.meals[idx] = {
-        ...cLog.meals[idx],
-        mealType: document.getElementById('editMealType').value,
-        name: nameVal || '未命名餐點',
-        userNote: document.getElementById('editUserNote').value.trim(),
-        roast: document.getElementById('editRoast').value.trim(),
-        description: document.getElementById('editDescription').value.trim(),
-        calories: Math.max(0, Math.round(Number(document.getElementById('editCalories').value) || 0)),
-        protein: Math.max(0, Math.round(Number(document.getElement
+      document.getElementById('exportBtn').onclick = function () {
+        var payload = { version: 2, exportedAt: new Date().toISOString(), settings: settings, logs: logs };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'calorie-backup-' + getRealTodayStr() + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      document.getElementById('importBtn').onclick = function () {
+        document.getElementById('importFileInput').click();
+      };
+
+      document.getElementById('importFileInput').onchange = function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var data = JSON.parse(ev.target.result);
+            if (data.settings) {
+              settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+              if (typeof data.settings.resetHour === 'undefined' && typeof data.settings.dayStartHour !== 'undefined') {
+                settings.resetHour = Number(data.settings.dayStartHour) || 0;
+              }
+            }
+            var importedLogs = normalizeLogsMap(data.logs || data);
+            if (Object.keys(importedLogs).length > 0) {
+              logs = Object.assign({}, logs, importedLogs);
+            }
+            saveSettingsToStorage();
+            saveLogsToStorage();
+            selectedCalendarDateStr = getRealTodayStr();
+            selectedCycleKey = getCurrentCycleKey();
+            fillSettingsForm();
+            renderAll();
+            showAlert('備份檔匯入還原成功！');
+          } catch (err) {
+            showAlert('匯入失敗：JSON 檔案格式不正確');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById('mealList').onclick = function (e) {
+        var target = e.target
