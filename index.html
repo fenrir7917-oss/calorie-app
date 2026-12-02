@@ -11,17 +11,18 @@
     :root {
       --primary: #10b981;
       --primary-dark: #059669;
-      --bg: #f3f4f6;
+      --bg: #f2f4f7;
       --card: #ffffff;
-      --text: #1f2937;
-      --subtext: #6b7280;
-      --border: #e5e7eb;
+      --card-subtle: #f8fafc;
+      --text: #111827;
+      --subtext: #64748b;
+      --border: #e2e8f0;
       --danger: #ef4444;
       --danger-bg: #fef2f2;
       --warn: #d97706;
       --warn-bg: #fffbeb;
       --ok-bg: #ecfdf5;
-      --blue: #0ea5e9;
+      --blue: #0284c7;
       --blue-bg: #f0f9ff;
       --roast-bg: #fef3c7;
       --roast-text: #92400e;
@@ -29,96 +30,144 @@
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111827;
-        --card: #1f2937;
-        --text: #f9fafb;
-        --subtext: #9ca3af;
-        --border: #374151;
-        --danger-bg: #451a1a;
-        --warn-bg: #45270a;
-        --ok-bg: #064e3b;
-        --blue-bg: #0c4a6e;
-        --roast-bg: #3b2f13;
+        --bg: #0b0f17;
+        --card: #151c28;
+        --card-subtle: #1c2536;
+        --text: #f8fafc;
+        --subtext: #94a3b8;
+        --border: #263144;
+        --danger-bg: #3b1418;
+        --warn-bg: #3b2409;
+        --ok-bg: #083b2c;
+        --blue-bg: #0a344c;
+        --roast-bg: #36290e;
         --roast-text: #fde68a;
         --roast-border: #b45309;
       }
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
-    .container { max-width: 500px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 6px; }
-    .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 1.1rem; cursor: pointer; }
-    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid var(--border); }
-    .card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    label { display: block; font-size: 0.85rem; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 1rem; margin-bottom: 12px; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 12px 14px 56px; background: var(--bg); color: var(--text); line-height: 1.45; }
+    .container { max-width: 480px; margin: 0 auto; }
+
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 2px 2px; }
+    h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 11px; padding: 7px 11px; font-size: 1rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .icon-btn:active { transform: scale(0.97); }
+
+    .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    .card-title { font-size: 0.98rem; font-weight: 800; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    label { display: block; font-size: 0.78rem; color: var(--subtext); margin-bottom: 4px; font-weight: 700; letter-spacing: 0.01em; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-subtle); color: var(--text); font-size: 0.95rem; margin-bottom: 10px; transition: border-color 0.15s ease; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; }
-    .btn:active { background: var(--primary-dark); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 10px; font-size: 0.85rem; border-radius: 8px; width: auto; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input[readonly] { opacity: 0.85; }
+
+    .btn { width: 100%; padding: 11px 14px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 0.96rem; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; transition: opacity 0.15s ease, transform 0.1s ease; }
+    .btn:active { transform: scale(0.99); background: var(--primary-dark); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; width: auto; font-weight: 700; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .upload-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; margin-bottom: 12px; background: var(--bg); }
-    .preview-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
-    .preview-grid img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-    .banner-burn { background: var(--ok-bg); color: var(--primary-dark); border: 1px solid var(--primary); padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; text-align: center; }
+
+    .upload-box { border: 1.5px dashed var(--border); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; margin-bottom: 10px; background: var(--card-subtle); transition: border-color 0.15s ease; }
+    .upload-box:active { border-color: var(--primary); }
+    .upload-prompt-text { font-size: 0.86rem; color: var(--subtext); font-weight: 600; }
+    .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .preview-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+
+    .banner-burn { background: var(--ok-bg); color: var(--primary-dark); border: 1px solid rgba(16,185,129,0.45); padding: 7px 10px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; margin-bottom: 10px; text-align: center; }
     @media (prefers-color-scheme: dark) { .banner-burn { color: #6ee7b7; } }
-    .summary-box { border-radius: 12px; padding: 14px; text-align: center; background: var(--ok-bg); border: 1px solid var(--primary); }
-    .summary-box.over { background: var(--danger-bg); border-color: var(--danger); }
-    .big-num { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+
+    .summary-box { border-radius: 14px; padding: 12px 14px; text-align: center; background: var(--ok-bg); border: 1px solid rgba(16,185,129,0.45); }
+    .summary-box.over { background: var(--danger-bg); border-color: rgba(239,68,68,0.45); }
+    .big-num { font-size: 1.95rem; font-weight: 900; color: var(--primary); margin: 2px 0; letter-spacing: -0.02em; }
     .summary-box.over .big-num { color: var(--danger); }
-    .macro-row { display: flex; justify-content: space-around; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.85rem; flex-wrap: wrap; gap: 6px; }
-    .water-bar-bg { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; border: 1px solid var(--border); }
-    .water-bar-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.3s; }
-    .water-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chart-7d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 110px; padding-top: 18px; }
+    .formula-pill { display: inline-block; font-size: 0.76rem; color: var(--subtext); background: rgba(255,255,255,0.55); padding: 2px 8px; border-radius: 999px; margin-top: 2px; }
+    @media (prefers-color-scheme: dark) { .formula-pill { background: rgba(0,0,0,0.25); } }
+    .macro-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(148,163,184,0.25); font-size: 0.78rem; text-align: center; }
+    .macro-row span { display: flex; flex-direction: column; gap: 1px; color: var(--subtext); }
+    .macro-row b { font-size: 0.88rem; color: var(--text); }
+
+    .water-bar-bg { height: 9px; background: var(--card-subtle); border-radius: 999px; overflow: hidden; margin: 6px 0 10px; border: 1px solid var(--border); }
+    .water-bar-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.25s ease; border-radius: 999px; }
+    .water-btns { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; }
+
+    .chart-7d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end; height: 104px; padding-top: 16px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
-    .bar-val { font-size: 0.68rem; color: var(--subtext); margin-bottom: 2px; }
-    .bar-fill { width: 100%; max-width: 28px; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.3s; }
+    .bar-val { font-size: 0.66rem; color: var(--subtext); margin-bottom: 2px; font-weight: 600; }
+    .bar-fill { width: 100%; max-width: 24px; background: var(--primary); border-radius: 5px 5px 0 0; min-height: 4px; transition: height 0.25s ease; opacity: 0.88; }
     .bar-col.over .bar-fill { background: var(--danger); }
-    .bar-col.active .bar-date { color: var(--primary); font-weight: 800; text-decoration: underline; }
-    .bar-date { font-size: 0.72rem; color: var(--subtext); margin-top: 4px; }
-    .nutrient-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    .nutrient-item:last-child { border-bottom: none; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-    .badge-ok { background: var(--ok-bg); color: var(--primary); }
+    .bar-col.active .bar-fill { opacity: 1; box-shadow: 0 0 0 1.5px var(--text); }
+    .bar-col.active .bar-date { color: var(--primary); font-weight: 800; }
+    .bar-date { font-size: 0.7rem; color: var(--subtext); margin-top: 4px; }
+
+    .nutrient-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 6px; }
+    .nutrient-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .badge-ok { background: var(--ok-bg); color: var(--primary-dark); }
+    @media (prefers-color-scheme: dark) { .badge-ok { color: #6ee7b7; } }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
     .badge-over { background: var(--danger-bg); color: var(--danger); }
-    .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .badge-shift { background: var(--blue-bg); color: var(--blue); font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 700; }
 
-    /* 餐點卡片樣式（含毒舌吐槽橫幅 + 左圖右文拼貼 + 完整保留原始輸入） */
-    .meal-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    /* 精細化餐點卡片 + 多張照片無縫拼貼 */
+    .meal-card { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
     .meal-card:last-child { margin-bottom: 0; }
-    .roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 8px 12px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+    .roast-banner { background: var(--roast-bg); color: var(--roast-text); border-bottom: 1px solid var(--roast-border); padding: 7px 11px; font-size: 0.83rem; font-weight: 700; line-height: 1.4; }
+
     .meal-body { display: flex; align-items: stretch; }
-    .meal-collage { width: 108px; min-height: 108px; flex-shrink: 0; display: grid; gap: 2px; background: var(--border); cursor: pointer; }
-    .meal-collage.c-1 { grid-template-columns: 1fr; }
-    .meal-collage.c-2 { grid-template-columns: 1fr 1fr; }
-    .meal-collage.c-3, .meal-collage.c-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-    .meal-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .meal-info { flex: 1; padding: 10px 12px; min-width: 0; }
+    .meal-collage {
+      position: relative;
+      width: 112px;
+      min-height: 116px;
+      flex-shrink: 0;
+      display: grid;
+      gap: 2px;
+      background: var(--border);
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .meal-collage.c-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .meal-collage.c-2 { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .meal-collage.c-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .meal-collage.c-3 img:first-child { grid-column: 1 / -1; }
+    .meal-collage.c-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .meal-collage img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
+    .photo-count-badge {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .meal-info { flex: 1; padding: 9px 11px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
     .meal-header-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px; }
-    .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
-    .meal-time { font-size: 0.74rem; color: var(--subtext); }
-    .meal-name { font-size: 0.98rem; font-weight: 800; color: var(--text); margin: 2px 0; word-break: break-word; }
-    .meal-kcal-big { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin: 2px 0 4px; display: flex; align-items: center; gap: 4px; }
+    .meal-tag { background: var(--warn-bg); color: var(--warn); font-size: 0.7rem; padding: 1px 7px; border-radius: 6px; font-weight: 800; }
+    .meal-time { font-size: 0.72rem; color: var(--subtext); }
+    .meal-name { font-size: 0.95rem; font-weight: 800; color: var(--text); margin: 1px 0; word-break: break-word; }
+    .meal-kcal-big { font-size: 1.08rem; font-weight: 900; color: var(--primary); margin: 1px 0 4px; display: flex; align-items: center; gap: 4px; }
     .meal-kcal-big.high { color: var(--danger); }
-    .meal-macros-line { font-size: 0.8rem; font-weight: 700; color: var(--text); opacity: 0.9; display: flex; flex-wrap: wrap; gap: 8px; }
-    .meal-usernote { font-size: 0.8rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; margin-top: 6px; word-break: break-word; }
-    .meal-desc { font-size: 0.78rem; color: var(--subtext); margin-top: 4px; word-break: break-word; }
-    .meal-micros { font-size: 0.74rem; color: var(--subtext); margin-top: 4px; }
-    .meal-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .meal-macros-line { font-size: 0.76rem; font-weight: 700; color: var(--text); display: flex; flex-wrap: wrap; gap: 7px; }
+    .meal-usernote { font-size: 0.76rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 7px; padding: 4px 7px; margin-top: 5px; word-break: break-word; }
+    .meal-desc { font-size: 0.75rem; color: var(--subtext); margin-top: 3px; word-break: break-word; }
+    .meal-micros { font-size: 0.7rem; color: var(--subtext); margin-top: 4px; line-height: 1.35; }
+    .meal-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); }
 
     .hidden { display: none !important; }
-    .status-msg { text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--warn); margin-top: 10px; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; overflow-y: auto; }
-    .modal-card { background: var(--card); border-radius: 16px; padding: 20px; max-width: 420px; width: 100%; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
-    .modal-card input, .modal-card select { margin-bottom: 10px; padding: 8px 10px; font-size: 0.95rem; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
-    .link-btn { background: none; border: none; color: var(--blue); font-size: 0.85rem; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+    .status-msg { text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--warn); margin-top: 8px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 999; overflow-y: auto; }
+    .modal-card { background: var(--card); border-radius: 16px; padding: 18px; max-width: 420px; width: 100%; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+    .modal-card input, .modal-card select { margin-bottom: 9px; padding: 8px 10px; font-size: 0.92rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .link-btn { background: none; border: none; color: var(--blue); font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 1px 3px; }
   </style>
 </head>
 <body>
@@ -149,7 +198,7 @@
         <div>
           <label>AI 毒舌吐槽語氣</label>
           <select id="roastModeInput">
-            <option value="on">開啟（嗆爆模式 🔥）</option>
+            <option value="on">開啟（超台嗆爆模式 🔥）</option>
             <option value="off">關閉（只看純數據）</option>
           </select>
         </div>
@@ -197,7 +246,7 @@
 
       <button class="btn" id="saveSettingsBtn">💾 儲存所有設定</button>
 
-      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+      <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
       <label>資料備份與還原（JSON）</label>
       <div class="grid-2">
         <button class="btn btn-secondary" id="exportBtn">📤 匯出備份檔</button>
@@ -219,7 +268,7 @@
 
       <label>食物照片（可選 1～6 張；沒拍照也可直接用下方文字記）</label>
       <div class="upload-box" id="uploadBox">
-        <div id="uploadPrompt">📷 點擊開啟相機拍照 或 從相簿一次選多張</div>
+        <div class="upload-prompt-text" id="uploadPrompt">📷 點擊開啟相機拍照 或 從相簿一次選多張</div>
         <div class="preview-grid hidden" id="previewGrid"></div>
       </div>
       <input type="file" id="photoInput" accept="image/*" multiple class="hidden" />
@@ -237,7 +286,7 @@
         <span>📅 每日熱量與盈虧</span>
         <div style="display:flex; align-items:center; gap:6px;">
           <span class="badge-shift hidden" id="shiftBadge">19:00 重算週期</span>
-          <span id="currentDateLabel" style="font-size:0.9rem; color:var(--subtext);"></span>
+          <span id="currentDateLabel" style="font-size:0.86rem; color:var(--subtext); font-weight:700;"></span>
         </div>
       </div>
 
@@ -255,9 +304,9 @@
       </div>
 
       <div class="summary-box" id="summaryBox">
-        <div id="summaryTitle" style="font-size:0.88rem; font-weight:700;">本輪還可攝取（熱量赤字）</div>
+        <div id="summaryTitle" style="font-size:0.84rem; font-weight:800;">本輪還可攝取（熱量赤字）</div>
         <div class="big-num" id="remainingKcal">0 kcal</div>
-        <div id="formulaText" style="font-size:0.8rem; color:var(--subtext);"></div>
+        <div class="formula-pill" id="formulaText"></div>
         <div class="macro-row" id="macroSummaryRow"></div>
       </div>
     </div>
@@ -266,14 +315,14 @@
     <div class="card">
       <div class="card-title">
         <span>💧 本輪飲水：<span id="waterText">0 / 2000 ml</span></span>
-        <span id="waterPct" style="font-size:0.9rem; color:var(--blue);">0%</span>
+        <span id="waterPct" style="font-size:0.86rem; color:var(--blue); font-weight:800;">0%</span>
       </div>
       <div class="water-bar-bg">
         <div class="water-bar-fill" id="waterBarFill"></div>
       </div>
       <div class="water-btns">
-        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWater(250)">+250ml</button>
-        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWater(500)">+500ml</button>
+        <button class="btn btn-secondary btn-sm" onclick="addWater(250)">+250ml</button>
+        <button class="btn btn-secondary btn-sm" onclick="addWater(500)">+500ml</button>
         <button class="btn btn-secondary btn-sm" onclick="addWaterCustom()">+自訂</button>
         <button class="btn btn-secondary btn-sm" onclick="addWater(-250)">-250</button>
       </div>
@@ -282,8 +331,8 @@
     <!-- 近 7 天攝取走勢 -->
     <div class="card">
       <div class="card-title">
-        <span>📊 近 7 天攝取走勢（點擊可切換日期）</span>
-        <span id="avg7dLabel" style="font-size:0.8rem; color:var(--subtext);"></span>
+        <span>📊 近 7 天攝取走勢（點擊切換日期）</span>
+        <span id="avg7dLabel" style="font-size:0.78rem; color:var(--subtext); font-weight:600;"></span>
       </div>
       <div class="chart-7d" id="chart7d"></div>
     </div>
@@ -292,7 +341,7 @@
     <div class="card">
       <div class="card-title">
         <span>🧪 攝取元素盤點</span>
-        <span style="font-size:0.78rem; color:var(--subtext);">依所選週期與個人目標比對</span>
+        <span style="font-size:0.75rem; color:var(--subtext);">依所選週期與個人目標比對</span>
       </div>
       <div id="nutrientChecklist"></div>
     </div>
@@ -405,7 +454,7 @@
   <!-- 提示彈窗 -->
   <div class="modal-overlay hidden" id="alertModal">
     <div class="modal-card">
-      <div id="alertModalText" style="font-size:1rem; line-height:1.5;"></div>
+      <div id="alertModalText" style="font-size:0.96rem; line-height:1.5;"></div>
       <div class="modal-actions">
         <button class="link-btn" id="alertModalCloseBtn">關閉</button>
       </div>
@@ -529,7 +578,7 @@
 
     function formatDateDisplay(ymd) {
       const [y, m, d] = ymd.split('-');
-      return `${y}年${Number(m)}月${Number(d)}日`;
+      return `${Number(m)}月${Number(d)}日`;
     }
 
     function formatNowTime() {
@@ -605,7 +654,12 @@
       const meal = cLog.meals.find(m => String(m.id) === String(id));
       if (!meal || !meal.images || meal.images.length === 0) return;
       const grid = document.getElementById('photoViewerGrid');
-      grid.innerHTML = meal.images.map(src => `<img src="${src}" style="width:100%; border-radius:10px; object-fit:contain;" />`).join('');
+      grid.innerHTML = meal.images.map((src, idx) => `
+        <div>
+          <div style="font-size:0.76rem; color:var(--subtext); margin-bottom:4px; font-weight:700;">照片 ${idx + 1} / ${meal.images.length}</div>
+          <img src="${src}" style="width:100%; border-radius:10px; object-fit:contain; display:block;" />
+        </div>
+      `).join('');
       document.getElementById('photoViewerModal').classList.remove('hidden');
     };
 
@@ -775,7 +829,7 @@
         if (typeof createImageBitmap === 'function') {
           const bitmap = await createImageBitmap(file);
           const apiImg = resizeFromSource(bitmap, bitmap.width, bitmap.height, 800, 0.7);
-          const thumbImg = resizeFromSource(bitmap, bitmap.width, bitmap.height, 280, 0.65);
+          const thumbImg = resizeFromSource(bitmap, bitmap.width, bitmap.height, 320, 0.68);
           bitmap.close();
           return { apiImg, thumbImg };
         }
@@ -787,7 +841,7 @@
           const img = new Image();
           img.onload = () => {
             const apiImg = resizeFromSource(img, img.width, img.height, 800, 0.7);
-            const thumbImg = resizeFromSource(img, img.width, img.height, 280, 0.65);
+            const thumbImg = resizeFromSource(img, img.width, img.height, 320, 0.68);
             resolve({ apiImg, thumbImg });
           };
           img.src = ev.target.result;
@@ -825,7 +879,7 @@
         grid.appendChild(img);
       }
 
-      promptEl.textContent = `📷 已選擇 ${selectedImagesBase64.length} 張照片（已縮圖省流量，點擊可重選）`;
+      promptEl.textContent = `📷 已選 ${selectedImagesBase64.length} 張照片（點此重新選擇）`;
     });
 
     function safeParseAiJson(rawText) {
@@ -857,20 +911,45 @@
       btn.disabled = true;
       statusMsg.classList.remove('hidden');
 
+      const cLog = getCycleLog(selectedCycleKey);
+      const baseTarget = calculateBaseTarget();
+      const burn = Number(cLog.burn) || 0;
+      const totalQuota = baseTarget + burn;
+      const currentEaten = sumMealsCalories(cLog);
+      const remainingAfter = totalQuota - currentEaten;
+      const water = Number(cLog.water) || 0;
+      const waterGoal = Math.round((Number(settings.weight) || 65) * 30);
+      const mealType = document.getElementById('mealTypeInput').value;
+      const nowTimeText = formatNowTime();
+
       const roastStyles = [
-        '鄉民爆笑毒舌風（用台灣鄉民口吻狠狠吐槽這餐的熱量或油脂）',
-        '地獄健身教練風（看到這餐的熱量/碳水/脂肪快氣瘋的語氣）',
-        '冷面損友反諷風（表面稱讚其實在酸你今天減脂直接宣告破產）',
-        '靈魂拷問崩潰風（質問你是不是打算把這輩子的熱量扣打一次用完）'
+        '超台損友無情開噴風（用蛤、咧、啦、膩、母湯、這三小、甘安捏等台灣口語，像看透藉口的損友直接嘴爆）',
+        '地獄健身教練崩潰風（看到熱量/油量/碳水直接抓狂，用台灣口語算帳不留情面）',
+        '冷面反諷狠酸風（表面裝沒事其實刀刀見骨，戳破「只是吃一點／無糖茶沒事／等一下會動」的鬼話）',
+        '靈魂拷問催命風（結合目前時間與剩餘額度，問他是不是把扣打當吃到飽在刷）'
       ];
       const pickedStyle = roastStyles[Math.floor(Math.random() * roastStyles.length)];
 
-      const promptText = `你是一位專業台灣營養師，同時也是一個嘴超賤的毒舌損友。請分析使用者提供的食物照片與文字說明，估算實際攝取的總熱量與營養素。
-補充說明：${desc || '無'}
+      const promptText = `你是一位專業台灣營養師，同時也是一個講話超台、極度毒舌、嘴硬心狠但數據算得比誰都精準的監察官。
+請分析使用者提供的食物照片與文字說明，估算這餐的熱量與營養素，並寫出無情又道地的台灣口語吐槽。
+
+【目前狀態】
+- 時間：${nowTimeText}（每日結算週期以 ${settings.resetHour}:00 為分界）
+- 餐別：${mealType}
+- 補充說明：${desc || '無'}
+- 本輪總額度：${totalQuota} kcal（基礎 ${baseTarget} + 運動 ${burn}）
+- 吃這餐前已攝取：${currentEaten} kcal（吃之前還剩/已超：${remainingAfter >= 0 ? `剩 ${remainingAfter} kcal` : `已超標 ${Math.abs(remainingAfter)} kcal`}）
+- 本輪飲水：${water} / ${waterGoal} ml
+
+【毒舌規則】
+1. 嚴禁「加油、沒關係、繼續保持、偶爾吃一次可以」這類假好心安慰或官腔。
+2. 語氣要非常「台」，自然帶出台灣口語（蛤、咧、啦、膩、母湯、傻眼、甘安捏、這三小），並結合上面的熱量扣打或飲水數字開噴；若看到雞排、鹽酥雞、珍奶、手搖、泡麵、炸物、宵夜或已超標，火力直接拉滿。
+3. 每次用詞都要有變化，不要重複。
+
 請直接回傳 JSON 物件，所有欄位必填（不可為空或省略）：
 {
   "name": "簡短餐點名稱（12字內）",
-  "roast": "請用『${pickedStyle}』寫一句超有梗、夠嗆的台灣口語吐槽（22～34字，前面加1個適合的emoji。高熱量/高油/高糖/高鈉請狠狠開嗆；若吃得超健康清淡請用反諷虧他是不是在吃草修仙，每次用詞都要有變化不要重複）",
+  "roast": "請用『${pickedStyle}』寫一句超台、超無情的吐槽（24～38字，前面加1個適合的emoji）",
   "description": "簡短份量說明（28字內）",
   "calories": 0,
   "protein": 0,
@@ -899,7 +978,7 @@
 
       for (let i = 0; i < models.length; i++) {
         const model = models[i];
-        statusMsg.textContent = `⏳ 正在使用 ${model} 分析營養成分...`;
+        statusMsg.textContent = `⏳ 正在使用 ${model} 分析營養成分並準備開噴...`;
 
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
@@ -908,7 +987,7 @@
             body: JSON.stringify({
               contents: [{ parts }],
               generationConfig: {
-                temperature: 0.5,
+                temperature: 0.95,
                 maxOutputTokens: 2048,
                 responseMimeType: 'application/json',
                 thinkingConfig: { thinkingBudget: 0 }
@@ -942,11 +1021,10 @@
         return;
       }
 
-      const cLog = getCycleLog(selectedCycleKey);
       cLog.meals.push({
         id: Date.now(),
-        timeStr: formatNowTime(),
-        mealType: document.getElementById('mealTypeInput').value,
+        timeStr: nowTimeText,
+        mealType,
         name: parsedResult.name || desc || '未命名餐點',
         userNote: desc,
         roast: parsedResult.roast || '',
@@ -1091,19 +1169,19 @@
       if (diff >= 0) {
         summaryBox.classList.remove('over');
         document.getElementById('summaryTitle').textContent = '本輪還可攝取（熱量赤字）';
-        document.getElementById('remainingKcal').textContent = `${diff} kcal`;
+        document.getElementById('remainingKcal').textContent = `${diff.toLocaleString()} kcal`;
       } else {
         summaryBox.classList.add('over');
         document.getElementById('summaryTitle').textContent = '本輪已超標（熱量過多）';
-        document.getElementById('remainingKcal').textContent = `${Math.abs(diff)} kcal`;
+        document.getElementById('remainingKcal').textContent = `${Math.abs(diff).toLocaleString()} kcal`;
       }
 
       document.getElementById('formulaText').textContent = `總額度 ${totalQuota}（目標 ${baseTarget} + 運動 ${burn}）－ 已吃 ${eaten}`;
       document.getElementById('macroSummaryRow').innerHTML = `
-        <span>已吃: <b>${eaten} kcal</b></span>
-        <span>蛋白: <b>${protein}g</b></span>
-        <span>碳水: <b>${carbs}g</b></span>
-        <span>脂肪: <b>${fat}g</b></span>
+        <span><b>${eaten}</b>已吃 kcal</span>
+        <span><b>${protein}g</b>蛋白</span>
+        <span><b>${carbs}g</b>碳水</span>
+        <span><b>${fat}g</b>脂肪</span>
       `;
 
       const waterGoal = Math.round((Number(settings.weight) || 65) * 30);
@@ -1136,7 +1214,7 @@
       for (const item of daysData) {
         const col = document.createElement('div');
         col.className = 'bar-col' + (item.eaten > item.quota ? ' over' : '') + (item.ymd === selectedCalendarDateStr ? ' active' : '');
-        const heightPct = item.eaten > 0 ? Math.max(8, Math.round((item.eaten / maxVal) * 75)) : 4;
+        const heightPct = item.eaten > 0 ? Math.max(8, Math.round((item.eaten / maxVal) * 72)) : 4;
         col.innerHTML = `
           <div class="bar-val">${item.eaten > 0 ? item.eaten : '-'}</div>
           <div class="bar-fill" style="height:${heightPct}px;"></div>
@@ -1149,7 +1227,7 @@
         };
         chartEl.appendChild(col);
       }
-      document.getElementById('avg7dLabel').textContent = recordedDays > 0 ? `有紀錄日均 ${Math.round(recordedSum / recordedDays)} kcal` : '';
+      document.getElementById('avg7dLabel').textContent = recordedDays > 0 ? `日均 ${Math.round(recordedSum / recordedDays)} kcal` : '';
 
       const w = Number(settings.weight) || 65;
       const isFemale = settings.gender === 'female';
@@ -1168,10 +1246,10 @@
         let badgeHtml = '';
         if (t.type === 'min') {
           if (t.val >= t.target) badgeHtml = `<span class="badge badge-ok">已達標</span>`;
-          else badgeHtml = `<span class="badge badge-warn">不夠 (差${Math.round((t.target - t.val) * 10) / 10}${t.unit})</span>`;
+          else badgeHtml = `<span class="badge badge-warn">差 ${Math.round((t.target - t.val) * 10) / 10}${t.unit}</span>`;
         } else {
           if (t.val <= t.target) badgeHtml = `<span class="badge badge-ok">未超標</span>`;
-          else badgeHtml = `<span class="badge badge-over">已超標 (+${Math.round(t.val - t.target)}${t.unit})</span>`;
+          else badgeHtml = `<span class="badge badge-over">+${Math.round(t.val - t.target)}${t.unit}</span>`;
         }
         return `<div class="nutrient-item"><span><b>${t.name}</b> · ${t.val} / ${t.target} ${t.unit}</span>${badgeHtml}</div>`;
       }).join('');
@@ -1179,26 +1257,28 @@
       const showRoast = (settings.roastMode || 'on') === 'on';
       const mealListEl = document.getElementById('mealList');
       if (cLog.meals.length === 0) {
-        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>`;
+        mealListEl.innerHTML = `<div style="text-align:center; color:var(--subtext); padding:16px 0; font-size:0.88rem;">這段期間還沒有飲食紀錄</div>`;
       } else {
         mealListEl.innerHTML = cLog.meals.map(m => {
           const imgs = Array.isArray(m.images) ? m.images.slice(0, 4) : [];
           let collageHtml = '';
           if (imgs.length > 0) {
             const countClass = `c-${Math.min(4, imgs.length)}`;
+            const badgeHtml = imgs.length > 1 ? `<span class="photo-count-badge">${imgs.length}張</span>` : '';
             collageHtml = `
               <div class="meal-collage ${countClass}" onclick="viewMealPhotos('${m.id}')" title="點擊放大照片">
                 ${imgs.map(src => `<img src="${src}" alt="餐點照片" />`).join('')}
+                ${badgeHtml}
               </div>
             `;
           }
 
           const roastHtml = (showRoast && m.roast)
-            ? `<div class="roast-banner"><span>${escapeHtml(m.roast)}</span></div>`
+            ? `<div class="roast-banner">${escapeHtml(m.roast)}</div>`
             : '';
 
           const userNoteHtml = m.userNote
-            ? `<div class="meal-usernote">📝 <b>你的輸入：</b>${escapeHtml(m.userNote)}</div>`
+            ? `<div class="meal-usernote">📝 <b>輸入：</b>${escapeHtml(m.userNote)}</div>`
             : '';
 
           const descHtml = m.description
@@ -1211,21 +1291,23 @@
               <div class="meal-body">
                 ${collageHtml}
                 <div class="meal-info">
-                  <div class="meal-header-row">
-                    <span class="meal-tag">${escapeHtml(m.mealType)}</span>
-                    <span class="meal-time">${escapeHtml(m.timeStr || '')}</span>
-                  </div>
-                  <div class="meal-name">${escapeHtml(m.name)}</div>
-                  <div class="meal-kcal-big ${m.calories >= 900 ? 'high' : ''}">🔥 ${m.calories} 卡路里</div>
-                  <div class="meal-macros-line">
-                    <span>🍗 ${m.protein}g</span>
-                    <span>🌾 ${m.carbs}g</span>
-                    <span>🧈 ${m.fat}g</span>
-                  </div>
-                  ${userNoteHtml}
-                  ${descHtml}
-                  <div class="meal-micros">
-                    纖維 ${m.fiber}g · 鈉 ${m.sodium}mg · 鈣 ${m.calcium}mg · 鐵 ${m.iron}mg · 維C ${m.vitaminC}mg
+                  <div>
+                    <div class="meal-header-row">
+                      <span class="meal-tag">${escapeHtml(m.mealType)}</span>
+                      <span class="meal-time">${escapeHtml(m.timeStr || '')}</span>
+                    </div>
+                    <div class="meal-name">${escapeHtml(m.name)}</div>
+                    <div class="meal-kcal-big ${m.calories >= 900 ? 'high' : ''}">🔥 ${m.calories} kcal</div>
+                    <div class="meal-macros-line">
+                      <span>🍗 ${m.protein}g</span>
+                      <span>🌾 ${m.carbs}g</span>
+                      <span>🧈 ${m.fat}g</span>
+                    </div>
+                    ${userNoteHtml}
+                    ${descHtml}
+                    <div class="meal-micros">
+                      纖 ${m.fiber}g · 鈉 ${m.sodium}mg · 鈣 ${m.calcium}mg · 鐵 ${m.iron}mg · 維C ${m.vitaminC}mg
+                    </div>
                   </div>
                   <div class="meal-footer-actions">
                     <button class="link-btn" onclick="openEditMeal('${m.id}')">編輯</button>
