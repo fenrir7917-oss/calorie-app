@@ -146,7 +146,7 @@
         <div>
           <label>AI 毒舌吐槽語氣</label>
           <select id="roastModeInput">
-            <option value="on">開啟（嗆爆模式 🔥）</option>
+            <option value="on">開啟（嗆爆模式）</option>
             <option value="off">關閉（只看純數據）</option>
           </select>
         </div>
@@ -638,7 +638,7 @@
             cLog.burn = val;
             saveLogsToStorage();
             var banner = document.getElementById('burnBanner');
-            banner.textContent = '⚡ 已自動帶入本輪運動消耗：' + val + ' kcal';
+            banner.textContent = '已自動帶入本輪運動消耗：' + val + ' kcal';
             banner.classList.remove('hidden');
           }
           window.history.replaceState({}, document.title, window.location.pathname);
@@ -758,7 +758,7 @@
           promptEl.textContent = '📷 點擊開啟相機拍照 或 從相簿一次選多張';
           return;
         }
-        promptEl.textContent = '📷 正在壓縮並載入 ' + files.length + ' 張照片...';
+        promptEl.textContent = '正在壓縮並載入 ' + files.length + ' 張照片...';
         grid.classList.remove('hidden');
         for (var i = 0; i < files.length; i++) {
           var res = await compressImageDual(files[i]);
@@ -768,7 +768,7 @@
           img.src = res.thumbImg;
           grid.appendChild(img);
         }
-        promptEl.textContent = '📷 已選擇 ' + selectedImagesBase64.length + ' 張照片（已縮圖省流量，點擊可重選）';
+        promptEl.textContent = '已選擇 ' + selectedImagesBase64.length + ' 張照片（已縮圖省流量，點擊可重選）';
       };
 
       function safeParseAiJson(rawText) {
@@ -797,7 +797,7 @@
         var statusMsg = document.getElementById('statusMsg');
         btn.disabled = true;
         statusMsg.classList.remove('hidden');
-        statusMsg.textContent = '⏳ 正在使用 gemini-3.8-flash 分析營養成分...';
+        statusMsg.textContent = '正在使用 gemini-3.8-flash 分析營養成分...';
 
         var roastStyles = [
           '鄉民爆笑毒舌風（用台灣鄉民口吻狠狠吐槽這餐的熱量或油脂）',
@@ -806,7 +806,7 @@
           '靈魂拷問崩潰風（質問是不是打算把這輩子的熱量扣打一次用完）'
         ];
         var pickedStyle = roastStyles[Math.floor(Math.random() * roastStyles.length)];
-        var promptText = '你是一位專業台灣營養師，同時也是一個嘴超賤的毒舌損友。請分析食物照片與文字說明，估算實際攝取的總熱量與營養素。補充說明：' + (desc || '無') + '。請直接回傳 JSON 物件，所有欄位必填：{"name":"簡短餐點名稱(12字內)","roast":"用' + pickedStyle + '寫一句夠嗆的台灣口語吐槽(22到34字，前面加1個emoji，高熱量高油高糖狠狠開嗆，太清淡反諷在吃草修仙)","description":"簡短份量說明(28字內)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sodium":0,"calcium":0,"iron":0,"vitaminC":0}';
+        var promptText = '你是一位專業台灣營養師，同時也是一個嘴超賤的毒舌損友。請分析食物照片與文字說明，估算實際攝取的總熱量與營養素。補充說明：' + (desc || '無') + '。請直接回傳 JSON 物件，所有欄位必填：{"name":"簡短餐點名稱(12字內)","roast":"用' + pickedStyle + '寫一句夠嗆的台灣口語吐槽(22到34字，高熱量高油高糖狠狠開嗆，太清淡反諷在吃草修仙)","description":"簡短份量說明(28字內)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sodium":0,"calcium":0,"iron":0,"vitaminC":0}';
 
         var parts = [{ text: promptText }];
         for (var i = 0; i < selectedImagesBase64.length; i++) {
@@ -940,4 +940,97 @@
       };
 
       document.getElementById('mealList').onclick = function (e) {
-        var target = e.target
+        var target = e.target;
+        var actionBtn = target.closest('[data-action]');
+        if (!actionBtn) return;
+        var action = actionBtn.getAttribute('data-action');
+        var id = actionBtn.getAttribute('data-id');
+        if (action === 'edit') openEditMeal(id);
+        else if (action === 'delete') deleteMeal(id);
+        else if (action === 'photo') viewMealPhotos(id);
+      };
+
+      function getCycleKeyForDate(ymd) {
+        return Number(settings.resetHour) === 19 ? (ymd + '_19') : ymd;
+      }
+
+      function sumMealsCalories(entry) {
+        if (!entry || !Array.isArray(entry.meals)) return 0;
+        var sum = 0;
+        for (var i = 0; i < entry.meals.length; i++) sum += (entry.meals[i].calories || 0);
+        return sum;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        var realTodayStr = getRealTodayStr();
+        var currentCycleKey = getCurrentCycleKey();
+        if (!selectedCycleKey) selectedCycleKey = currentCycleKey;
+
+        var cLog = getCycleLog(selectedCycleKey);
+        var baseTarget = calculateBaseTarget();
+        var burn = Number(cLog.burn) || 0;
+        var totalQuota = baseTarget + burn;
+
+        var shiftBadge = document.getElementById('shiftBadge');
+        if (Number(settings.resetHour) === 19) shiftBadge.classList.remove('hidden');
+        else shiftBadge.classList.add('hidden');
+
+        document.getElementById('currentDateLabel').textContent = formatDateDisplay(selectedCalendarDateStr);
+        document.getElementById('backTodayBtn').style.display = (selectedCalendarDateStr !== realTodayStr || selectedCycleKey !== currentCycleKey) ? 'inline-block' : 'none';
+        document.getElementById('baseTargetDisplay').value = baseTarget;
+        document.getElementById('burnInput').value = burn;
+
+        var eaten = 0, protein = 0, carbs = 0, fat = 0, fiber = 0, sodium = 0, calcium = 0, iron = 0, vitC = 0;
+        for (var i = 0; i < cLog.meals.length; i++) {
+          var m = cLog.meals[i];
+          eaten += m.calories || 0;
+          protein += m.protein || 0;
+          carbs += m.carbs || 0;
+          fat += m.fat || 0;
+          fiber += m.fiber || 0;
+          sodium += m.sodium || 0;
+          calcium += m.calcium || 0;
+          iron += m.iron || 0;
+          vitC += m.vitaminC || 0;
+        }
+
+        var diff = totalQuota - eaten;
+        var summaryBox = document.getElementById('summaryBox');
+        if (diff >= 0) {
+          summaryBox.classList.remove('over');
+          document.getElementById('summaryTitle').textContent = '本輪還可攝取（熱量赤字）';
+          document.getElementById('remainingKcal').textContent = diff + ' kcal';
+        } else {
+          summaryBox.classList.add('over');
+          document.getElementById('summaryTitle').textContent = '本輪已超標（熱量過多）';
+          document.getElementById('remainingKcal').textContent = Math.abs(diff) + ' kcal';
+        }
+
+        document.getElementById('formulaText').textContent = '總額度 ' + totalQuota + '（目標 ' + baseTarget + ' + 運動 ' + burn + '）－ 已吃 ' + eaten;
+        document.getElementById('macroSummaryRow').innerHTML =
+          '<span>已吃: <b>' + eaten + ' kcal</b></span>' +
+          '<span>蛋白: <b>' + protein + 'g</b></span>' +
+          '<span>碳水: <b>' + carbs + 'g</b></span>' +
+          '<span>脂肪: <b>' + fat + 'g</b></span>';
+
+        var waterGoal = Math.round((Number(settings.weight) || 65) * 30);
+        var water = cLog.water || 0;
+        var pct = Math.min(100, Math.round((water / waterGoal) * 100));
+        document.getElementById('waterText').textContent = water + ' / ' + waterGoal + ' ml';
+        document.getElementById('waterPct').textContent = pct + '%';
+        document.getElementById('waterBarFill').style.width = pct + '%';
+
+        var chartEl = document.getElementById('chart7d');
+        chartEl.innerHTML = '';
+        var tParts = realTodayStr.split('-').map(Number);
+        var baseDateObj = new Date(tParts[0], tParts[1] - 1, tParts[2]);
+        var recordedSum = 0, recordedDays = 0;
+        var daysData = [];
+
+        for (var dIdx = 6; dIdx >= 0; dIdx--) {
+          var d = new Date(baseDateObj);
+          d.set
