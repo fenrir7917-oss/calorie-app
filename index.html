@@ -196,9 +196,7 @@
         <button type="button" class="btn btn-secondary" id="importBtn">📥 匯入還原檔</button>
       </div>
       <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
-    </div>
-
-    <div class="card">
+    </div>    <div class="card">
       <label>餐別</label>
       <select id="mealTypeInput">
         <option value="早餐">早餐</option>
@@ -268,9 +266,7 @@
         <span id="avg7dLabel" style="font-size:0.8rem; color:var(--subtext);"></span>
       </div>
       <div class="chart-7d" id="chart7d"></div>
-    </div>
-
-    <div class="card">
+    </div>    <div class="card">
       <div class="card-title">
         <span>🧪 攝取元素盤點</span>
         <span style="font-size:0.78rem; color:var(--subtext);">依所選週期與個人目標比對</span>
@@ -354,7 +350,7 @@
         <button type="button" class="link-btn" id="alertModalCloseBtn">關閉</button>
       </div>
     </div>
-  </div>
+  </div>  </div>
 
   <script>
     (function () {
@@ -538,96 +534,246 @@
         var a = Number(settings.age) || 30;
         var bmr = settings.gender === 'female' ? (10 * w + 6.25 * h - 5 * a - 161) : (10 * w + 6.25 * h - 5 * a + 5);
         var tdee = bmr * 1.2;
-        if (settings.goal === 'lose') return Math.round(tdee - 300);
-        if (settings.goal === 'gain') return Math.round(tdee + 250);
-        return Math.round(tdee);
+        if (settings.goal      function handleUrlBurnParam() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has('burn')) {
+          var val = Math.round(parseFloat(params.get('burn')));
+          if (!isNaN(val) && val >= 0) {
+            selectedCalendarDateStr = getRealTodayStr();
+            selectedCycleKey = getCurrentCycleKey();
+            var cLog = getCycleLog(selectedCycleKey);
+            cLog.burn = val;
+            saveLogsToStorage();
+            var banner = document.getElementById('burnBanner');
+            banner.textContent = '已自動帶入本輪運動消耗：' + val + ' kcal';
+            banner.classList.remove('hidden');
+          }
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
       }
 
-      function showAlert(msg) {
-        document.getElementById('alertModalText').textContent = msg;
-        document.getElementById('alertModal').classList.remove('hidden');
+      var settingsPanel = document.getElementById('settingsPanel');
+      function fillSettingsForm() {
+        document.getElementById('apiKeyInput').value = settings.apiKey || '';
+        document.getElementById('resetHourInput').value = String(settings.resetHour != null ? settings.resetHour : 19);
+        document.getElementById('roastModeInput').value = settings.roastMode || 'on';
+        document.getElementById('genderInput').value = settings.gender || 'male';
+        document.getElementById('ageInput').value = settings.age || 30;
+        document.getElementById('heightInput').value = settings.height || 170;
+        document.getElementById('weightInput').value = settings.weight || 65;
+        document.getElementById('goalInput').value = settings.goal || 'lose';
+        document.getElementById('customTargetInput').value = settings.customTarget || '';
       }
 
-      document.getElementById('alertModalCloseBtn').onclick = function () {
-        document.getElementById('alertModal').classList.add('hidden');
+      document.getElementById('toggleSettingsBtn').onclick = function () {
+        fillSettingsForm();
+        settingsPanel.classList.toggle('hidden');
       };
 
-      document.getElementById('closePhotoViewerBtn').onclick = function () {
-        document.getElementById('photoViewerModal').classList.add('hidden');
+      document.getElementById('closeSettingsBtn').onclick = function () {
+        settingsPanel.classList.add('hidden');
       };
 
-      function viewMealPhotos(id) {
-        var cLog = getCycleLog(selectedCycleKey);
-        var meal = cLog.meals.find(function (m) { return String(m.id) === String(id); });
-        if (!meal || !meal.images || meal.images.length === 0) return;
-        var grid = document.getElementById('photoViewerGrid');
-        grid.innerHTML = meal.images.map(function (src) {
-          return '<img src="' + src + '" style="width:100%; border-radius:10px; object-fit:contain;" />';
-        }).join('');
-        document.getElementById('photoViewerModal').classList.remove('hidden');
-      }
+      document.getElementById('saveSettingsBtn').onclick = function () {
+        settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+        settings.resetHour = Number(document.getElementById('resetHourInput').value) || 0;
+        settings.roastMode = document.getElementById('roastModeInput').value || 'on';
+        settings.gender = document.getElementById('genderInput').value;
+        settings.age = Number(document.getElementById('ageInput').value) || 30;
+        settings.height = Number(document.getElementById('heightInput').value) || 170;
+        settings.weight = Number(document.getElementById('weightInput').value) || 65;
+        settings.goal = document.getElementById('goalInput').value;
+        settings.customTarget = document.getElementById('customTargetInput').value.trim();
+        saveSettingsToStorage();
+        selectedCalendarDateStr = getRealTodayStr();
+        selectedCycleKey = getCurrentCycleKey();
+        settingsPanel.classList.add('hidden');
+        renderAll();
+        showAlert('設定已儲存！');
+      };
 
-      function openEditMeal(id) {
+      document.getElementById('burnInput').onchange = function (e) {
+        var val = Math.max(0, Math.round(Number(e.target.value) || 0));
         var cLog = getCycleLog(selectedCycleKey);
-        var meal = cLog.meals.find(function (m) { return String(m.id) === String(id); });
-        if (!meal) return;
-        document.getElementById('editMealId').value = String(meal.id);
-        document.getElementById('editMealType').value = meal.mealType || '早餐';
-        document.getElementById('editName').value = meal.name || '';
-        document.getElementById('editUserNote').value = meal.userNote || '';
-        document.getElementById('editRoast').value = meal.roast || '';
-        document.getElementById('editDescription').value = meal.description || '';
-        document.getElementById('editCalories').value = meal.calories || 0;
-        document.getElementById('editProtein').value = meal.protein || 0;
-        document.getElementById('editCarbs').value = meal.carbs || 0;
-        document.getElementById('editFat').value = meal.fat || 0;
-        document.getElementById('editFiber').value = meal.fiber || 0;
-        document.getElementById('editSodium').value = meal.sodium || 0;
-        document.getElementById('editCalcium').value = meal.calcium || 0;
-        document.getElementById('editIron').value = meal.iron || 0;
-        document.getElementById('editVitaminC').value = meal.vitaminC || 0;
-        document.getElementById('editMealModal').classList.remove('hidden');
-      }
+        cLog.burn = val;
+        saveLogsToStorage();
+        renderAll();
+      };
 
-      function deleteMeal(id) {
+      function addWater(delta) {
         var cLog = getCycleLog(selectedCycleKey);
-        cLog.meals = cLog.meals.filter(function (m) { return String(m.id) !== String(id); });
+        cLog.water = Math.max(0, (cLog.water || 0) + delta);
         saveLogsToStorage();
         renderAll();
       }
 
-      document.getElementById('cancelEditMealBtn').onclick = function () {
-        document.getElementById('editMealModal').classList.add('hidden');
+      document.getElementById('water250Btn').onclick = function () { addWater(250); };
+      document.getElementById('water500Btn').onclick = function () { addWater(500); };
+      document.getElementById('waterMinusBtn').onclick = function () { addWater(-250); };
+      document.getElementById('waterCustomBtn').onclick = function () {
+        var input = prompt('請輸入要增加的飲水量（ml，例如 350 或 600）：');
+        if (input === null) return;
+        var val = Math.round(Number(input.trim()));
+        if (!isFinite(val) || val === 0) {
+          showAlert('請輸入有效的毫升數字（例如 350）。');
+          return;
+        }
+        addWater(val);
       };
 
-      document.getElementById('saveEditMealBtn').onclick = function () {
-        var id = document.getElementById('editMealId').value;
-        var cLog = getCycleLog(selectedCycleKey);
-        var idx = cLog.meals.findIndex(function (m) { return String(m.id) === String(id); });
-        if (idx === -1) return;
-        var nameVal = document.getElementById('editName').value.trim();
-        cLog.meals[idx] = Object.assign({}, cLog.meals[idx], {
-          mealType: document.getElementById('editMealType').value,
-          name: nameVal || '未命名餐點',
-          userNote: document.getElementById('editUserNote').value.trim(),
-          roast: document.getElementById('editRoast').value.trim(),
-          description: document.getElementById('editDescription').value.trim(),
-          calories: Math.max(0, Math.round(Number(document.getElementById('editCalories').value) || 0)),
-          protein: Math.max(0, Math.round(Number(document.getElementById('editProtein').value) || 0)),
-          carbs: Math.max(0, Math.round(Number(document.getElementById('editCarbs').value) || 0)),
-          fat: Math.max(0, Math.round(Number(document.getElementById('editFat').value) || 0)),
-          fiber: Math.max(0, Math.round(Number(document.getElementById('editFiber').value) || 0)),
-          sodium: Math.max(0, Math.round(Number(document.getElementById('editSodium').value) || 0)),
-          calcium: Math.max(0, Math.round(Number(document.getElementById('editCalcium').value) || 0)),
-          iron: Math.max(0, Number((Number(document.getElementById('editIron').value) || 0).toFixed(1))),
-          vitaminC: Math.max(0, Math.round(Number(document.getElementById('editVitaminC').value) || 0))
+      function compressImageDual(file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              function resize(maxDim, q) {
+                var w = img.width;
+                var h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                  else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                var c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                return c.toDataURL('image/jpeg', q);
+              }
+              resolve({ apiImg: resize(800, 0.7), thumbImg: resize(280, 0.65) });
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
         });
-        saveLogsToStorage();
-        document.getElementById('editMealModal').classList.add('hidden');
-        renderAll();
+      }
+
+      var photoInput = document.getElementById('photoInput');
+      document.getElementById('uploadBox').onclick = function () {
+        photoInput.click();
       };
 
-      function handleUrlBurnParam() {
+      photoInput.onchange = async function (e) {
+        var files = Array.prototype.slice.call(e.target.files || [], 0, 6);
+        selectedImagesBase64 = [];
+        selectedThumbnailsBase64 = [];
+        var grid = document.getElementById('previewGrid');
+        var promptEl = document.getElementById('uploadPrompt');
+        grid.innerHTML = '';
+        if (files.length === 0) {
+          grid.classList.add('hidden');
+          promptEl.textContent = '📷 點擊開啟相機拍照 或 從相簿一次選多張';
+          return;
+        }
+        promptEl.textContent = '正在壓縮並載入 ' + files.length + ' 張照片...';
+        grid.classList.remove('hidden');
+        for (var i = 0; i < files.length; i++) {
+          var res = await compressImageDual(files[i]);
+          selectedImagesBase64.push(res.apiImg);
+          selectedThumbnailsBase64.push(res.thumbImg);
+          var img = document.createElement('img');
+          img.src = res.thumbImg;
+          grid.appendChild(img);
+        }
+        promptEl.textContent = '已選擇 ' + selectedImagesBase64.length + ' 張照片（已縮圖省流量，點擊可重選）';
+      };
+
+      function safeParseAiJson(rawText) {
+        var cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        var firstBrace = cleaned.indexOf('{');
+        var lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+          cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+        }
+        return JSON.parse(cleaned);
+      }
+
+      document.getElementById('analyzeBtn').onclick = async function () {
+        if (!settings.apiKey) {
+          fillSettingsForm();
+          settingsPanel.classList.remove('hidden');
+          showAlert('請先在上方設定面板填入你的 Gemini API Key 並儲存！');
+          return;
+        }
+        var desc = document.getElementById('foodDescInput').value.trim();
+        if (selectedImagesBase64.length === 0 && !desc) {
+          showAlert('請至少上傳一張食物照片，或在下方輸入食物描述！');
+          return;
+        }
+        var btn = document.getElementById('analyzeBtn');
+        var statusMsg = document.getElementById('statusMsg');
+        btn.disabled = true;
+        statusMsg.classList.remove('hidden');
+        statusMsg.textContent = '正在使用 gemini-3.8-flash 分析營養成分...';
+
+        var roastStyles = [
+          '鄉民爆笑毒舌風（用台灣鄉民口吻狠狠吐槽這餐的熱量或油脂）',
+          '地獄健身教練風（看到這餐的熱量或碳水脂肪快氣瘋的語氣）',
+          '冷面損友反諷風（表面稱讚其實在酸減脂宣告破產）',
+          '靈魂拷問崩潰風（質問是不是打算把這輩子的熱量扣打一次用完）'
+        ];
+        var pickedStyle = roastStyles[Math.floor(Math.random() * roastStyles.length)];
+        var promptText = '你是一位專業台灣營養師，同時也是一個嘴超賤的毒舌損友。請分析食物照片與文字說明，估算實際攝取的總熱量與營養素。補充說明：' + (desc || '無') + '。請直接回傳 JSON 物件，所有欄位必填：{"name":"簡短餐點名稱(12字內)","roast":"用' + pickedStyle + '寫一句夠嗆的台灣口語吐槽(22到34字，高熱量高油高糖狠狠開嗆，太清淡反諷在吃草修仙)","description":"簡短份量說明(28字內)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sodium":0,"calcium":0,"iron":0,"vitaminC":0}';
+
+        var parts = [{ text: promptText }];
+        for (var i = 0; i < selectedImagesBase64.length; i++) {
+          parts.push({
+            inline_data: { mime_type: 'image/jpeg', data: selectedImagesBase64[i].split(',')[1] }
+          });
+        }
+
+        var parsedResult = null;
+        var lastErr = '';
+        try {
+          var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + encodeURIComponent(settings.apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: parts }],
+              generationConfig: {
+                temperature: 0.5,
+                maxOutputTokens: 2048,
+                responseMimeType: 'application/json',
+                thinkingConfig: { thinkingBudget: 0 }
+              }
+            })
+          });
+          var data = await res.json();
+          if (!res.ok) {
+            lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          } else {
+            var rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+            var parsed = safeParseAiJson(rawText);
+            if (parsed && typeof parsed.calories === 'number') {
+              parsedResult = parsed;
+            } else {
+              lastErr = 'AI 回傳格式不完整，請重試一次';
+            }
+          }
+        } catch (err) {
+          lastErr = 'AI 回傳解析失敗，請再按一次重試';
+        }
+
+        btn.disabled = false;
+        statusMsg.classList.add('hidden');
+
+        if (!parsedResult) {
+          showAlert('分析失敗：' + lastErr);
+          return;
+        }
+
+        var cLog = getCycleLog(selectedCycleKey);
+        cLog.meals.push({
+          id: Date.now(),
+          timeStr: formatNowTime(),
+          mealType: document.getElementById('mealTypeInput').value,
+          name: parsedResult.name || desc || '未命名餐點',
+          userNote: desc,
+          roast: parsedResult.roast || '',
+          description: parsedResult.description || '',
+          images: selectedThumbnailsBase64.slice(),
+          calories: Math.round(Number(parsedResult.calories) || 0),
+          function handleUrlBurnParam() {
         var params = new URLSearchParams(window.location.search);
         if (params.has('burn')) {
           var val = Math.round(parseFloat(params.get('burn')));
@@ -1033,4 +1179,110 @@
 
         for (var dIdx = 6; dIdx >= 0; dIdx--) {
           var d = new Date(baseDateObj);
-          d.set
+          d.setDate(d.getDate() - dIdx);
+          var ymd = formatDateYMD(d);
+          var shiftKey = ymd + '_19';
+          var entry = logs[shiftKey] || logs[ymd] || { burn: 0, meals: [] };
+          var dEaten = sumMealsCalories(entry);
+          var dQuota = baseTarget + (Number(entry.burn) || 0);
+          if (dEaten > 0) { recordedSum += dEaten; recordedDays++; }
+          daysData.push({ ymd: ymd, shiftKey: shiftKey, label: (d.getMonth() + 1) + '/' + d.getDate(), eaten: dEaten, quota: dQuota });
+        }
+
+        var maxVal = Math.max(baseTarget, 1);
+        for (var k = 0; k < daysData.length; k++) {
+          if (daysData[k].eaten > maxVal) maxVal = daysData[k].eaten;
+        }
+
+        daysData.forEach(function (item) {
+          var col = document.createElement('div');
+          col.className = 'bar-col' + (item.eaten > item.quota ? ' over' : '') + (item.ymd === selectedCalendarDateStr ? ' active' : '');
+          var heightPct = item.eaten > 0 ? Math.max(8, Math.round((item.eaten / maxVal) * 75)) : 4;
+          col.innerHTML =
+            '<div class="bar-val">' + (item.eaten > 0 ? item.eaten : '-') + '</div>' +
+            '<div class="bar-fill" style="height:' + heightPct + 'px;"></div>' +
+            '<div class="bar-date">' + item.label + '</div>';
+          col.onclick = function () {
+            selectedCalendarDateStr = item.ymd;
+            selectedCycleKey = (Number(settings.resetHour) === 19 && logs[item.shiftKey]) ? item.shiftKey : (logs[item.ymd] ? item.ymd : getCycleKeyForDate(item.ymd));
+            renderAll();
+          };
+          chartEl.appendChild(col);
+        });
+        document.getElementById('avg7dLabel').textContent = recordedDays > 0 ? ('有紀錄日均 ' + Math.round(recordedSum / recordedDays) + ' kcal') : '';
+
+        var w = Number(settings.weight) || 65;
+        var isFemale = settings.gender === 'female';
+        var targets = [
+          { name: '蛋白質', val: protein, target: Math.round(w * 1.6), unit: 'g', type: 'min' },
+          { name: '碳水化合物', val: carbs, target: Math.round((baseTarget * 0.45) / 4), unit: 'g', type: 'max' },
+          { name: '脂肪', val: fat, target: Math.round((baseTarget * 0.28) / 9), unit: 'g', type: 'max' },
+          { name: '膳食纖維', val: fiber, target: 25, unit: 'g', type: 'min' },
+          { name: '鈉', val: sodium, target: 2400, unit: 'mg', type: 'max' },
+          { name: '鈣', val: calcium, target: 1000, unit: 'mg', type: 'min' },
+          { name: '鐵', val: Number(iron.toFixed(1)), target: isFemale ? 15 : 10, unit: 'mg', type: 'min' },
+          { name: '維生素 C', val: vitC, target: 100, unit: 'mg', type: 'min' }
+        ];
+
+        document.getElementById('nutrientChecklist').innerHTML = targets.map(function (t) {
+          var badgeHtml = '';
+          if (t.type === 'min') {
+            if (t.val >= t.target) badgeHtml = '<span class="badge badge-ok">已達標</span>';
+            else badgeHtml = '<span class="badge badge-warn">不夠 (差' + (Math.round((t.target - t.val) * 10) / 10) + t.unit + ')</span>';
+          } else {
+            if (t.val <= t.target) badgeHtml = '<span class="badge badge-ok">未超標</span>';
+            else badgeHtml = '<span class="badge badge-over">已超標 (+' + Math.round(t.val - t.target) + t.unit + ')</span>';
+          }
+          return '<div class="nutrient-item"><span><b>' + t.name + '</b> · ' + t.val + ' / ' + t.target + ' ' + t.unit + '</span>' + badgeHtml + '</div>';
+        }).join('');
+
+        var showRoast = (settings.roastMode || 'on') === 'on';
+        var mealListEl = document.getElementById('mealList');
+        if (cLog.meals.length === 0) {
+          mealListEl.innerHTML = '<div style="text-align:center; color:var(--subtext); padding:16px 0;">這段期間還沒有飲食紀錄</div>';
+        } else {
+          mealListEl.innerHTML = cLog.meals.map(function (m) {
+            var imgs = Array.isArray(m.images) ? m.images.slice(0, 4) : [];
+            var collageHtml = '';
+            if (imgs.length > 0) {
+              var countClass = 'c-' + Math.min(4, imgs.length);
+              collageHtml = '<div class="meal-collage ' + countClass + '" data-action="photo" data-id="' + m.id + '">' +
+                imgs.map(function (src) { return '<img src="' + src + '" alt="餐點照片" />'; }).join('') +
+                '</div>';
+            }
+            var roastHtml = (showRoast && m.roast) ? ('<div class="roast-banner">' + escapeHtml(m.roast) + '</div>') : '';
+            var userNoteHtml = m.userNote ? ('<div class="meal-usernote"><b>你的輸入：</b>' + escapeHtml(m.userNote) + '</div>') : '';
+            var descHtml = m.description ? ('<div class="meal-desc">' + escapeHtml(m.description) + '</div>') : '';
+            return '<div class="meal-card">' + roastHtml +
+              '<div class="meal-body">' + collageHtml +
+              '<div class="meal-info">' +
+              '<div class="meal-header-row"><span class="meal-tag">' + escapeHtml(m.mealType) + '</span><span class="meal-time">' + escapeHtml(m.timeStr || '') + '</span></div>' +
+              '<div class="meal-name">' + escapeHtml(m.name) + '</div>' +
+              '<div class="meal-kcal-big ' + (m.calories >= 900 ? 'high' : '') + '">' + m.calories + ' 卡路里</div>' +
+              '<div class="meal-macros-line"><span>蛋白 ' + m.protein + 'g</span><span>碳水 ' + m.carbs + 'g</span><span>脂肪 ' + m.fat + 'g</span></div>' +
+              userNoteHtml + descHtml +
+              '<div class="meal-micros">纖維 ' + m.fiber + 'g · 鈉 ' + m.sodium + 'mg · 鈣 ' + m.calcium + 'mg · 鐵 ' + m.iron + 'mg · 維C ' + m.vitaminC + 'mg</div>' +
+              '<div class="meal-footer-actions">' +
+              '<button type="button" class="link-btn" data-action="edit" data-id="' + m.id + '">編輯</button>' +
+              '<button type="button" class="link-btn" style="color:var(--danger);" data-action="delete" data-id="' + m.id + '">刪除</button>' +
+              '</div></div></div></div>';
+          }).join('');
+        }
+      }
+
+      handleUrlBurnParam();
+      if (!settings.apiKey) {
+        fillSettingsForm();
+        settingsPanel.classList.remove('hidden');
+      }
+      renderAll();
+
+      var bootBar = document.getElementById('bootBar');
+      if (bootBar) {
+        bootBar.textContent = '系統正常啟動（可點擊右上角齒輪設定或直接拍照記錄）';
+        bootBar.classList.add('ok');
+      }
+    })();
+  </script>
+</body>
+</html>
