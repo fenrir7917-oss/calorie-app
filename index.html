@@ -66,6 +66,7 @@
     .btn:active { transform: scale(0.99); background: var(--primary-dark); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-secondary { background: var(--card-subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-recalc { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(2,132,199,0.35); margin-bottom: 10px; font-size: 0.86rem; padding: 9px 12px; }
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; width: auto; font-weight: 700; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -384,8 +385,11 @@
       <label>餐點名稱</label>
       <input type="text" id="editName" />
 
-      <label>你的原始輸入（店家 / 食物敘述）</label>
-      <input type="text" id="editUserNote" />
+      <label>你的原始輸入 / 實際吃掉份量（改克數或吃一半可按下方重算）</label>
+      <input type="text" id="editUserNote" placeholder="例：只吃一半、實際吃 120g、白飯剩一半" />
+
+      <button type="button" class="btn btn-recalc" id="recalcEditMealBtn">✨ 依修改後的描述重算熱量（純文字省流量）</button>
+      <div class="status-msg hidden" id="editStatusMsg" style="margin-top:-4px; margin-bottom:8px;"></div>
 
       <label>毒舌吐槽評語（選填）</label>
       <input type="text" id="editRoast" />
@@ -683,12 +687,119 @@
       document.getElementById('editCalcium').value = meal.calcium ?? 0;
       document.getElementById('editIron').value = meal.iron ?? 0;
       document.getElementById('editVitaminC').value = meal.vitaminC ?? 0;
+      document.getElementById('editStatusMsg').classList.add('hidden');
 
       document.getElementById('editMealModal').classList.remove('hidden');
     };
 
     document.getElementById('cancelEditMealBtn').addEventListener('click', () => {
       document.getElementById('editMealModal').classList.add('hidden');
+    });
+
+    // 純文字依修改後的描述／克數請 AI 重新換算
+    document.getElementById('recalcEditMealBtn').addEventListener('click', async () => {
+      if (!settings.apiKey) {
+        showAlert('請先在設定面板填入你的 Gemini API Key！');
+        return;
+      }
+
+      const newName = document.getElementById('editName').value.trim();
+      const newNote = document.getElementById('editUserNote').value.trim();
+      const oldDesc = document.getElementById('editDescription').value.trim();
+      const oldCalories = Number(document.getElementById('editCalories').value) || 0;
+      const oldProtein = Number(document.getElementById('editProtein').value) || 0;
+      const oldCarbs = Number(document.getElementById('editCarbs').value) || 0;
+      const oldFat = Number(document.getElementById('editFat').value) || 0;
+      const oldFiber = Number(document.getElementById('editFiber').value) || 0;
+      const oldSodium = Number(document.getElementById('editSodium').value) || 0;
+      const oldCalcium = Number(document.getElementById('editCalcium').value) || 0;
+      const oldIron = Number(document.getElementById('editIron').value) || 0;
+      const oldVitC = Number(document.getElementById('editVitaminC').value) || 0;
+
+      if (!newName && !newNote) {
+        showAlert('請先輸入修改後的餐點名稱或份量描述！');
+        return;
+      }
+
+      const recalcBtn = document.getElementById('recalcEditMealBtn');
+      const editStatusMsg = document.getElementById('editStatusMsg');
+      recalcBtn.disabled = true;
+      editStatusMsg.textContent = '⏳ 正在依新份量描述純文字重算中...';
+      editStatusMsg.classList.remove('hidden');
+
+      const promptText = `你是一位專業台灣營養師，同時也是一個講話超台、極度毒舌的損友。
+使用者修改了已記錄餐點的名稱或實際吃掉的份量描述（例如：只吃一半、改克數、沒喝湯、少飯）。請根據「原本估算基準」與「最新描述」，重新計算實際攝取的熱量與所有營養素（若使用者改了克數或吃一半，請依比例精準換算）。
+
+【原本估算基準】
+- 餐點名稱：${newName || '未命名餐點'}
+- 原估算份量說明：${oldDesc || '無'}
+- 原數值：熱量 ${oldCalories} kcal、蛋白 ${oldProtein}g、碳水 ${oldCarbs}g、脂肪 ${oldFat}g、纖維 ${oldFiber}g、鈉 ${oldSodium}mg、鈣 ${oldCalcium}mg、鐵 ${oldIron}mg、維C ${oldVitC}mg
+
+【使用者修改後的最新描述】
+- 餐點名稱：${newName}
+- 最新份量／描述：${newNote || '無'}
+
+請直接回傳 JSON 物件，所有欄位必填：
+{
+  "name": "更新後的簡短餐點名稱（12字內）",
+  "roast": "用超台口語（蛤、咧、啦、膩、母湯、傻眼、甘安捏）針對他改份量或這餐寫一句無情吐槽（24～38字，前面加1個emoji，不要客套安慰）",
+  "description": "更新後的簡短份量說明（28字內）",
+  "calories": 0,
+  "protein": 0,
+  "carbs": 0,
+  "fat": 0,
+  "fiber": 0,
+  "sodium": 0,
+  "calcium": 0,
+  "iron": 0,
+  "vitaminC": 0
+}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+              temperature: 0.85,
+              maxOutputTokens: 1024,
+              responseMimeType: 'application/json',
+              thinkingConfig: { thinkingBudget: 0 }
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = safeParseAiJson(rawText);
+        if (!parsed || typeof parsed.calories !== 'number') {
+          throw new Error('AI 回傳格式不完整，請重試一次');
+        }
+
+        if (parsed.name) document.getElementById('editName').value = parsed.name;
+        if (parsed.roast) document.getElementById('editRoast').value = parsed.roast;
+        if (parsed.description) document.getElementById('editDescription').value = parsed.description;
+        document.getElementById('editCalories').value = Math.max(0, Math.round(Number(parsed.calories) || 0));
+        document.getElementById('editProtein').value = Math.max(0, Math.round(Number(parsed.protein) || 0));
+        document.getElementById('editCarbs').value = Math.max(0, Math.round(Number(parsed.carbs) || 0));
+        document.getElementById('editFat').value = Math.max(0, Math.round(Number(parsed.fat) || 0));
+        document.getElementById('editFiber').value = Math.max(0, Math.round(Number(parsed.fiber) || 0));
+        document.getElementById('editSodium').value = Math.max(0, Math.round(Number(parsed.sodium) || 0));
+        document.getElementById('editCalcium').value = Math.max(0, Math.round(Number(parsed.calcium) || 0));
+        document.getElementById('editIron').value = Math.max(0, Number((Number(parsed.iron) || 0).toFixed(1)));
+        document.getElementById('editVitaminC').value = Math.max(0, Math.round(Number(parsed.vitaminC) || 0));
+
+        editStatusMsg.textContent = '✅ 已依新描述重算完成！確認無誤後請按下方「儲存修改」';
+      } catch (err) {
+        editStatusMsg.classList.add('hidden');
+        showAlert(`重算失敗：${err.message || '請再試一次'}`);
+      } finally {
+        recalcBtn.disabled = false;
+      }
     });
 
     document.getElementById('saveEditMealBtn').addEventListener('click', () => {
